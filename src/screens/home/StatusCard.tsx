@@ -11,7 +11,7 @@ export function StatusCard({ data, offsetMs, shift, job }: {
   job: string | null;
 }) {
   return (
-    <section className="card hero" aria-label="ملخص اليوم والوقت الحالي">
+    <section className="card card--blue hero" aria-label="ملخص اليوم والوقت الحالي">
       <div className="hero__who">
         <div className="u-min-w-0">
           <h1 className="hero__name u-truncate">{data.employee.full_name}</h1>

@@ -193,7 +193,7 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
     <div className="app">
       <AppBar title="الملف الشخصي" onBack={onBack} />
       <main className="container profile">
-        <section className="card profile-head" aria-label="بيانات الموظف">
+        <section className="card card--blue profile-head" aria-label="بيانات الموظف">
           <span className="avatar avatar--lg" aria-hidden="true">{name.trim().charAt(0) || <Icon name="user" />}</span>
           <div className="profile-head__text">
             <h2 className="profile-head__name">{name}</h2>

@@ -1,5 +1,12 @@
 # Changelog
 
+## Trial: soft tinted card backgrounds (2026-11-28) — branch `feature/card-tints`; not deployed
+
+Omar: try light colours on card backgrounds to tell them apart. One hue per role, Google 25-level tints with a matching hairline:
+blue = time and balances (Home hero, annual balance, profile card), green = today's attendance, yellow = history and things
+waiting (the «سجل الدوام» row, requests waiting for my decision). Dark uses dim versions of the same hues. New tokens `--card-*-bg`
+/ `--card-*-line`, classes `card--blue / --green / --yellow`; `palette.test.ts` now checks every text colour on every tint (96 pairs).
+
 ## Check-in times in green, check-out times in red (2026-11-28) — branch `feature/attendance-history`; not deployed
 
 Omar: colour the check-in and check-out text green and red. Today's card (وقت الحضور / وقت الانصراف), the list of today's

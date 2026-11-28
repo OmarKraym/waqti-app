@@ -49,7 +49,7 @@ export function Timecard({ data, rows, offsetMs, freshId }: { data: AttendanceSt
   const filled = rows.filter((r) => r.kind !== "empty");
   const detail = filled.length > 2 || filled.some((r) => r.kind === "pencil" || r.byAdmin || r.needsReview);
   return (
-    <section className="card today" aria-label="حضور اليوم">
+    <section className="card card--green today" aria-label="حضور اليوم">
       <header className="today__head">
         <h2 className="card__title">حضور اليوم</h2>
         <span className={`badge-status badge-status--${tone(data, rows)}`} role="status" aria-live="polite">

@@ -9,7 +9,7 @@ import { LogList } from "./EarlierDays";
 /** One quiet row on Home: opens the attendance log of a period the employee picks. */
 export function HistoryButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <button type="button" className="card history-btn" onClick={onOpen} aria-haspopup="dialog">
+    <button type="button" className="card card--yellow history-btn" onClick={onOpen} aria-haspopup="dialog">
       <span className="history-btn__icon" aria-hidden="true"><Icon name="calendar" /></span>
       <span className="history-btn__text">
         <span className="history-btn__title">سجل الدوام</span>

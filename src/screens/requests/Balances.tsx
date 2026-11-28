@@ -48,7 +48,7 @@ export function Balances({ overview }: { overview: RequestsOverview }) {
   return (
     <section className="balances" aria-label="أرصدتي">
       {annual && annual.remaining !== null && card && (
-        <div className="balance balance--annual">
+        <div className="balance balance--annual card--blue">
           {explain ? (
             // The number opens the explanation (why 27 today and not 30).
             <button type="button" className="balance__explain" onClick={() => setExplaining(true)} aria-haspopup="dialog">

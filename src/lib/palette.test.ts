@@ -121,6 +121,15 @@ const PAIRS: Array<[string, string, number, string]> = [
   ["--color-focus", "--color-surface", 3, "focus ring"],
   ["--color-text-on-sunken", "--color-surface-sunken", 4.5, "text on a grey chip (shift, employee number)"],
   ["--color-accent-glow", "--color-accent", 3, "the fingerprint icon on the check-in button"],
+  // Tinted cards (2026-11-28): every text colour used inside them stays readable
+  ...(["--card-blue-bg", "--card-green-bg", "--card-yellow-bg"] as const).flatMap((bg): Array<[string, string, number, string]> => [
+    ["--color-text", bg, 4.5, "text on a tinted card"],
+    ["--color-text-muted", bg, 4.5, "secondary text on a tinted card"],
+    ["--color-success-text", bg, 4.5, "check-in time on a tinted card"],
+    ["--color-danger-text", bg, 4.5, "check-out time on a tinted card"],
+    ["--color-accent-text", bg, 4.5, "blue text on a tinted card"],
+    ["--color-warning-text", bg, 4.5, "amber text on a tinted card"],
+  ]),
 ];
 
 describe.each(Object.keys(themes) as Array<keyof typeof themes>)("contrast in the %s theme", (name) => {

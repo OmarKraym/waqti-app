@@ -8,6 +8,11 @@
     box-shadow: var(--shadow-card);
   }
   .card { padding: var(--space-4); }
+  /* Soft tints that tell cards apart (one hue per role: blue = time and balances, green = today's attendance, yellow = history
+     and things waiting). Same text colours as on white; palette.test.ts checks them on every tint. */
+  .card.card--blue, .req-card.card--blue, .balance.card--blue { background: var(--card-blue-bg); border-color: var(--card-blue-line); }
+  .card.card--green, .req-card.card--green { background: var(--card-green-bg); border-color: var(--card-green-line); }
+  .card.card--yellow, .req-card.card--yellow { background: var(--card-yellow-bg); border-color: var(--card-yellow-line); }
   .group { overflow: hidden; }
   .card__title { font-size: var(--font-size-title-sm); font-weight: 600; line-height: 1.45; color: var(--color-text); }
   .pad {

@@ -66,7 +66,7 @@ export function InboxCard({ item, timeZone, online, onDone }: {
   }
 
   return (
-    <article className="req-card req-card--approve">
+    <article className="req-card req-card--approve card--yellow">
       <header className="req-card__head">
         <span className="mini-avatar" aria-hidden="true">{item.employee.full_name.trim().charAt(0)}</span>
         <div className="req-card__head-text">
