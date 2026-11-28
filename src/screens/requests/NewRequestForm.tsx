@@ -12,6 +12,7 @@ import type { LeaveType, PermissionUsage, RequestItem, RequestType, RequestsOver
 import { kindBalanceLine } from "../../lib/leaveBalance";
 import { useNewRequest } from "../../hooks/useNewRequest";
 import { AppBar, Banner, Button, TimeField } from "../../components";
+import { tr } from "../../lib/i18n";
 
 
 // ---------------------------------------------------------------- new request
@@ -22,16 +23,16 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
   const { ptypes, earliest, draft, ptype, leaveTypes, leaveKinds, otherKinds, kind, problem, over, canSend, sending, sendError, set, send } =
     useNewRequest({ initialType, initialDraft, overview, online, onSent });
   const types: { id: RequestType; label: string }[] = [
-    { id: "leave", label: "إجازة" },
-    { id: "permission", label: "إذن" },
-    { id: "other", label: "طلب آخر" },
+    { id: "leave", label: tr("إجازة", "Leave") },
+    { id: "permission", label: tr("إذن", "Permission") },
+    { id: "other", label: tr("طلب آخر", "Other request") },
   ];
 
   return (
     <>
-    <AppBar title="طلب جديد" onBack={onClose} backDisabled={sending} />
+    <AppBar title={tr("طلب جديد", "New request")} onBack={onClose} backDisabled={sending} />
     <main className="container requests">
-      <div className="seg" role="radiogroup" aria-label="نوع الطلب">
+      <div className="seg" role="radiogroup" aria-label={tr("نوع الطلب", "Request type")}>
         {types.map((t) => (
           <button
             key={t.id}
@@ -49,7 +50,7 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
         {draft.type === "leave" && (
           <>
             <label className="field">
-              <span>نوع الإجازة</span>
+              <span>{tr("نوع الإجازة", "Leave type")}</span>
               <select
                 value={draft.custom_kind_id ? `custom:${draft.custom_kind_id}` : draft.leave_type}
                 onChange={(e) => {
@@ -60,7 +61,7 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
               >
                 {leaveTypes.map((t) => <option key={t} value={t}>{LEAVE_LABEL[t]}</option>)}
                 {leaveKinds.length > 0 && (
-                  <optgroup label="إجازات أخرى">
+                  <optgroup label={tr("إجازات أخرى", "Other leave")}>
                     {leaveKinds.map((k) => <option key={k.id} value={`custom:${k.id}`}>{k.name}</option>)}
                   </optgroup>
                 )}
@@ -72,9 +73,9 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
 
         {draft.type === "other" && otherKinds.length > 0 && (
           <label className="field">
-            <span>النوع</span>
+            <span>{tr("النوع", "Type")}</span>
             <select value={draft.custom_kind_id} onChange={(e) => set({ custom_kind_id: e.target.value })}>
-              <option value="">طلب آخر</option>
+              <option value="">{tr("طلب آخر", "Other request")}</option>
               {otherKinds.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
             </select>
           </label>
@@ -82,11 +83,11 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
 
         {draft.type === "permission" ? (
           ptypes.length === 0 ? (
-            <p className="u-muted">لا توجد أنواع أذونات متاحة. تواصل مع إدارة شركتك.</p>
+            <p className="u-muted">{tr("لا توجد أنواع أذونات متاحة. تواصل مع إدارة شركتك.", "No permission types are available. Contact your company's administration.")}</p>
           ) : (
           <>
             <label className="field">
-              <span>نوع الإذن</span>
+              <span>{tr("نوع الإذن", "Permission type")}</span>
               <select
                 value={draft.permission_type_id}
                 onChange={(e) => {
@@ -100,10 +101,10 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
               </select>
             </label>
             {ptype && ptype.days_back === 0 && ptype.days_ahead === 0 ? (
-              <p className="field--static"><span>اليوم</span> {formatDay(overview.today)}</p>
+              <p className="field--static"><span>{tr("اليوم", "Day")}</span> {formatDay(overview.today)}</p>
             ) : (
               <label className="field">
-                <span>اليوم</span>
+                <span>{tr("اليوم", "Day")}</span>
                 <input type="date" value={draft.date}
                        min={addDays(overview.today, -(ptype?.days_back ?? 0))} max={addDays(overview.today, ptype?.days_ahead ?? 0)}
                        onChange={(e) => set({ date: e.target.value })} />
@@ -111,44 +112,44 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
             )}
             {draft.permission_mode === "range" ? (
               <div className="stack">
-                <TimeField label="من الساعة" value={draft.from} step={5} onChange={(v) => set({ from: v })} />
-                <TimeField label="إلى الساعة" value={draft.to} step={5} onChange={(v) => set({ to: v })} />
+                <TimeField label={tr("من الساعة", "From")} value={draft.from} step={5} onChange={(v) => set({ from: v })} />
+                <TimeField label={tr("إلى الساعة", "To")} value={draft.to} step={5} onChange={(v) => set({ to: v })} />
               </div>
             ) : draft.permission_mode === "late_arrival" ? (
-              <TimeField label="وقت الوصول" value={draft.to} step={1} onChange={(v) => set({ to: v })} />
+              <TimeField label={tr("وقت الوصول", "Arrival time")} value={draft.to} step={1} onChange={(v) => set({ to: v })} />
             ) : (
-              <TimeField label="وقت الخروج" value={draft.from} step={5} onChange={(v) => set({ from: v })} />
+              <TimeField label={tr("وقت الخروج", "Leaving time")} value={draft.from} step={5} onChange={(v) => set({ from: v })} />
             )}
           </>
           )
         ) : draft.type === "leave" ? (
           <div className="two">
             <label className="field">
-              <span>من</span>
+              <span>{tr("من", "From")}</span>
               <input type="date" value={draft.start_date} min={earliest} max={addDays(overview.today, 365)}
                      onChange={(e) => set({ start_date: e.target.value })} />
             </label>
             <label className="field">
-              <span>إلى</span>
+              <span>{tr("إلى", "To")}</span>
               <input type="date" value={draft.end_date} min={draft.start_date} max={addDays(overview.today, 365)}
                      onChange={(e) => set({ end_date: e.target.value })} />
             </label>
           </div>
         ) : kind && kind.date_mode === "single" ? (
           <label className="field">
-            <span>التاريخ</span>
+            <span>{tr("التاريخ", "Date")}</span>
             <input type="date" value={draft.start_date} min={addDays(overview.today, -30)} max={addDays(overview.today, 365)}
                    onChange={(e) => set({ start_date: e.target.value })} />
           </label>
         ) : kind && kind.date_mode === "range" ? (
           <div className="two">
             <label className="field">
-              <span>من</span>
+              <span>{tr("من", "From")}</span>
               <input type="date" value={draft.start_date} min={addDays(overview.today, -30)} max={addDays(overview.today, 365)}
                      onChange={(e) => set({ start_date: e.target.value })} />
             </label>
             <label className="field">
-              <span>إلى</span>
+              <span>{tr("إلى", "To")}</span>
               <input type="date" value={draft.end_date} min={draft.start_date} max={addDays(overview.today, 365)}
                      onChange={(e) => set({ end_date: e.target.value })} />
             </label>
@@ -156,9 +157,9 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
         ) : null}
 
         <label className="field">
-          <span>{draft.type === "other" ? (kind ? "تفاصيل الطلب" : "ما الذي تطلبه؟") : over || kind?.reason_required ? "السبب (مطلوب)" : "السبب (اختياري)"}</span>
+          <span>{draft.type === "other" ? (kind ? tr("تفاصيل الطلب", "Request details") : tr("ما الذي تطلبه؟", "What are you asking for?")) : over || kind?.reason_required ? tr("السبب (مطلوب)", "Reason (required)") : tr("السبب (اختياري)", "Reason (optional)")}</span>
           <textarea value={draft.reason} maxLength={500} rows={3} onChange={(e) => set({ reason: e.target.value })}
-                    placeholder={draft.type === "other" && !kind ? "مثال: شهادة راتب، تعديل بيانات…" : undefined} />
+                    placeholder={draft.type === "other" && !kind ? tr("مثال: شهادة راتب، تعديل بيانات…", "e.g. salary certificate, update my details…") : undefined} />
         </label>
       </div>
 
@@ -166,12 +167,12 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
       {!problem && over && <p className="preview preview--warn" role="status">{over}</p>}
 
       {sendError && (
-        <Banner kind="error">{sendError === "network" ? "لم يصل رد من الخادم. اضغط «إرسال الطلب» مرة أخرى — لن يُقدَّم الطلب مرتين." : ERROR_TEXT[sendError]}</Banner>
+        <Banner kind="error">{sendError === "network" ? tr("لم يصل رد من الخادم. اضغط «إرسال الطلب» مرة أخرى — لن يُقدَّم الطلب مرتين.", "No reply from the server. Tap “Send request” again — it will not be sent twice.") : ERROR_TEXT[sendError]}</Banner>
       )}
-      {!online && <Banner kind="warning">لا يوجد اتصال بالإنترنت. أرسل الطلب عند عودة الاتصال.</Banner>}
+      {!online && <Banner kind="warning">{tr("لا يوجد اتصال بالإنترنت. أرسل الطلب عند عودة الاتصال.", "No internet. Send the request when you are back online.")}</Banner>}
 
       <Button variant="primary" block send onClick={send} disabled={!canSend} aria-busy={sending}>
-        {sending ? "جارٍ الإرسال…" : "إرسال الطلب"}
+        {sending ? tr("جارٍ الإرسال…", "Sending…") : tr("إرسال الطلب", "Send request")}
       </Button>
     </main>
     </>
@@ -180,19 +181,19 @@ export function NewRequestForm({ initialType, initialDraft, overview, online, on
 
 /** Server errors about a permission, worded with the rules of its type. */
 function permissionErrorText(code: AppErrorCode, p: PermissionUsage | null): string {
-  if (p && code === "permission_too_long" && p.max_minutes !== null) return `أطول من المسموح لهذا الإذن (${formatMinutes(p.max_minutes)} كحد أقصى في المرة).`;
-  if (p && code === "permission_limit" && p.max_per_month !== null) return `استنفدت هذا الإذن هذا الشهر (${formatTimes(p.max_per_month)} في الشهر، والطلبات المعلّقة محسوبة).`;
+  if (p && code === "permission_too_long" && p.max_minutes !== null) return tr(`أطول من المسموح لهذا الإذن (${formatMinutes(p.max_minutes)} كحد أقصى في المرة).`, `Longer than this permission allows (${formatMinutes(p.max_minutes)} at most each time).`);
+  if (p && code === "permission_limit" && p.max_per_month !== null) return tr(`استنفدت هذا الإذن هذا الشهر (${formatTimes(p.max_per_month)} في الشهر، والطلبات المعلّقة محسوبة).`, `You have used this permission up this month (${formatTimes(p.max_per_month)} a month, pending requests included).`);
   if (p && code === "outside_window") {
-    if (p.days_back === 0 && p.days_ahead === 0) return "هذا الإذن يُطلب في نفس اليوم فقط.";
-    return `هذا الإذن يُطلب من ${formatDays(p.days_back)} قبل اليوم إلى ${formatDays(p.days_ahead)} بعده.`;
+    if (p.days_back === 0 && p.days_ahead === 0) return tr("هذا الإذن يُطلب في نفس اليوم فقط.", "This permission can only be asked for the same day.");
+    return tr(`هذا الإذن يُطلب من ${formatDays(p.days_back)} قبل اليوم إلى ${formatDays(p.days_ahead)} بعده.`, `This permission can be asked from ${formatDays(p.days_back)} before to ${formatDays(p.days_ahead)} after the day.`);
   }
   return ERROR_TEXT[code];
 }
 
 /** The only line under the form: why the request cannot be sent yet. Nothing is shown while all is well. */
 export function ProblemLine({ problem, draft, ptype, earliest }: { problem: AppErrorCode; draft: Draft; ptype: PermissionUsage | null; earliest: string }) {
-  const text = problem === "leave_date_not_allowed" ? `لا يمكن طلب إجازة تبدأ قبل ${formatDay(earliest)} حسب قواعد الشركة.`
-    : problem === "network" ? "تعذّر التحقق من الطلب الآن. تحقق من الاتصال."
+  const text = problem === "leave_date_not_allowed" ? tr(`لا يمكن طلب إجازة تبدأ قبل ${formatDay(earliest)} حسب قواعد الشركة.`, `Company rules do not allow a leave starting before ${formatDay(earliest)}.`)
+    : problem === "network" ? tr("تعذّر التحقق من الطلب الآن. تحقق من الاتصال.", "Could not check the request now. Check your connection.")
     : draft.type === "permission" ? permissionErrorText(problem, ptype) : ERROR_TEXT[problem];
   return <p className="preview preview--bad" role="alert">{text}</p>;
 }

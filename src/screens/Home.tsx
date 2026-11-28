@@ -18,6 +18,7 @@ import { FailedPunches } from "./home/FailedPunches";
 import { PunchButton } from "./home/PunchButton";
 import { StatusCard } from "./home/StatusCard";
 import { Timecard } from "./home/Timecard";
+import { tr } from "../lib/i18n";
 
 const OFFLINE_PUNCHES = false;
 
@@ -52,7 +53,7 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
     return (
       <div className="center-screen" aria-busy="true">
         <div className="spinner" />
-        <p className="u-muted">جارٍ تحميل حالتك…</p>
+        <p className="u-muted">{tr("جارٍ تحميل حالتك…", "Loading your status…")}</p>
       </div>
     );
   }
@@ -62,13 +63,13 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
       <main className="center-screen">
         <div className="card pad">
           <Icon name="alert" className="pad__icon" />
-          <h2 className="pad__title">تعذّر تحميل حالة الحضور</h2>
+          <h2 className="pad__title">{tr("تعذّر تحميل حالة الحضور", "Could not load your attendance")}</h2>
           <p className="u-muted">
-            {state.error.code === "network" ? "تحقق من اتصالك بالإنترنت." : ERROR_TEXT[state.error.code]}
+            {state.error.code === "network" ? tr("تحقق من اتصالك بالإنترنت.", "Check your internet connection.") : ERROR_TEXT[state.error.code]}
           </p>
           <div className="row">
-            <Button variant="primary" onClick={a.refresh}>إعادة المحاولة</Button>
-            <Button variant="ghost" onClick={() => setConfirmOut(true)}>تسجيل الخروج</Button>
+            <Button variant="primary" onClick={a.refresh}>{tr("إعادة المحاولة", "Try again")}</Button>
+            <Button variant="ghost" onClick={() => setConfirmOut(true)}>{tr("تسجيل الخروج", "Sign out")}</Button>
           </div>
         </div>
         {confirmOut && <ConfirmSignOut user={user} onCancel={() => setConfirmOut(false)} />}
@@ -93,35 +94,35 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
   const canTap = !working && !a.bioBusy && !blocked && !waitingForCheckOut && (online || (allowQueue && !data.forgot_check_in));
   const tz = data.company.timezone;
   const rows = todayRows(data.recent_events, data.open_session?.started_at ?? null, nowMs, tz);
-  const initial = data.employee.full_name.trim().charAt(0) || "؟";
+  const initial = data.employee.full_name.trim().charAt(0) || tr("؟", "?");
   const punchSub = a.bioBusy
-    ? "أكّد بصمتك…"
+    ? tr("أكّد بصمتك…", "Confirm your fingerprint…")
     : blocked
       ? windowText(data.punch_window, data.company.timezone, offLabel(a.calendar))
       : state.phase === "locating"
-        ? "جارٍ تحديد الموقع…"
+        ? tr("جارٍ تحديد الموقع…", "Getting your location…")
         : state.phase === "submitting"
-          ? "جارٍ الإرسال للخادم…"
+          ? tr("جارٍ الإرسال للخادم…", "Sending to the server…")
           : waitingForCheckOut
             ? lockedText(data.punch_mode, tz)
             : !online
-              ? "سيُحفظ على الجهاز"
+              ? tr("سيُحفظ على الجهاز", "Will be saved on this phone")
               : forgot
-                ? "لم يُسجَّل حضورك — تظهر الحركة للمراجعة"
+                ? tr("لم يُسجَّل حضورك — تظهر الحركة للمراجعة", "No check-in recorded — the punch will be reviewed")
                 : null;
 
   return (
     <div className="app">
       <header className="appbar appbar--home">
-        <button className="who-btn" onClick={onOpenProfile} aria-label="فتح الملف الشخصي">
+        <button className="who-btn" onClick={onOpenProfile} aria-label={tr("فتح الملف الشخصي", "Open profile")}>
           <span className="avatar avatar--sm" aria-hidden="true">{initial}</span>
           <span className="who-btn__text">
-            <span className="who-btn__brand">وقتي</span>
+            <span className="who-btn__brand">{tr("وقتي", "Waqti")}</span>
             <span className="who-btn__sub u-truncate">{data.company.name}</span>
           </span>
         </button>
         <span className="bell">
-          <IconButton icon="bell" label={setupMissing ? "التنبيهات — الإعداد غير مكتمل" : "التنبيهات"} onClick={onOpenNotifications} className="icon-btn--outlined" />
+          <IconButton icon="bell" label={setupMissing ? tr("التنبيهات — الإعداد غير مكتمل", "Reminders — setup not complete") : tr("التنبيهات", "Reminders")} onClick={onOpenNotifications} className="icon-btn--outlined" />
           {setupMissing && <span className="bell__dot" aria-hidden="true" />}
         </span>
       </header>
@@ -131,8 +132,8 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
         {!online && (
           <Banner kind={allowQueue ? "warning" : "error"}>
             {allowQueue
-              ? "لا يوجد اتصال بالإنترنت. يمكنك التسجيل وسيُحفظ على الجهاز. افتح التطبيق مع الإنترنت خلال 3 أيام ليُعتمد، ولا تغيّر ساعة الهاتف ولا تحذف التطبيق."
-              : "لا يوجد اتصال بالإنترنت. تسجيل الحضور يحتاج اتصالًا."}
+              ? tr("لا يوجد اتصال بالإنترنت. يمكنك التسجيل وسيُحفظ على الجهاز. افتح التطبيق مع الإنترنت خلال 3 أيام ليُعتمد، ولا تغيّر ساعة الهاتف ولا تحذف التطبيق.", "No internet. You can punch and it is saved on this phone. Open the app online within 3 days to confirm it, and do not change the phone's clock or delete the app.")
+              : tr("لا يوجد اتصال بالإنترنت. تسجيل الحضور يحتاج اتصالًا.", "No internet. Punching needs a connection.")}
           </Banner>
         )}
 
@@ -143,7 +144,7 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
           <DeviceSetup
             onDone={() => {
               a.setSetupNeeded(false);
-              a.setBioNote({ kind: "success", text: "تم تسجيل البصمة لهذا الجهاز. يمكنك الآن تسجيل الحضور." });
+              a.setBioNote({ kind: "success", text: tr("تم تسجيل البصمة لهذا الجهاز. يمكنك الآن تسجيل الحضور.", "Fingerprint registered on this phone. You can check in now.") });
               a.load();
             }}
           />
@@ -151,8 +152,8 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
           <div className="unconfirmed" role="alert">
             <p><Icon name="alert" className="icon--inline" />{ERROR_TEXT.network}</p>
             <div className="row">
-              <Button variant="primary" onClick={() => a.onRetry(state.pending)}>إعادة المحاولة</Button>
-              <Button variant="ghost" onClick={a.refresh}>تحديث الحالة</Button>
+              <Button variant="primary" onClick={() => a.onRetry(state.pending)}>{tr("إعادة المحاولة", "Try again")}</Button>
+              <Button variant="ghost" onClick={a.refresh}>{tr("تحديث الحالة", "Refresh status")}</Button>
             </div>
           </div>
         ) : (
@@ -164,15 +165,15 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
 
         {state.phase === "ready" && online && a.fromCache === null && data.can_check_out_without_in && !forgot && waiting.length === 0 && !a.setupNeeded && (
           <Button variant="ghost" className="forgot-in" onClick={() => setConfirmNoIn(true)} disabled={working || a.bioBusy}>
-            نسيت تسجيل الحضور؟ سجّل الانصراف فقط
+            {tr("نسيت تسجيل الحضور؟ سجّل الانصراف فقط", "Forgot to check in? Check out only")}
           </Button>
         )}
         {confirmNoIn && (
-          <Modal title="تسجيل انصراف بدون حضور" onClose={() => setConfirmNoIn(false)}>
-            <p>لم يُسجَّل حضورك. سيُسجَّل الانصراف فقط، وتظهر الحركة للإدارة للمراجعة.</p>
+          <Modal title={tr("تسجيل انصراف بدون حضور", "Check out without a check-in")} onClose={() => setConfirmNoIn(false)}>
+            <p>{tr("لم يُسجَّل حضورك. سيُسجَّل الانصراف فقط، وتظهر الحركة للإدارة للمراجعة.", "No check-in was recorded. Only the check-out will be recorded, and the administration will review it.")}</p>
             <div className="row">
-              <Button variant="primary" onClick={() => { setConfirmNoIn(false); void a.onTap(data, false, "check_out"); }}>تسجيل الانصراف</Button>
-              <Button variant="ghost" onClick={() => setConfirmNoIn(false)}>إلغاء</Button>
+              <Button variant="primary" onClick={() => { setConfirmNoIn(false); void a.onTap(data, false, "check_out"); }}>{tr("تسجيل الانصراف", "Check out")}</Button>
+              <Button variant="ghost" onClick={() => setConfirmNoIn(false)}>{tr("إلغاء", "Cancel")}</Button>
             </div>
           </Modal>
         )}
@@ -184,13 +185,13 @@ export function Home({ user, onOpenProfile, onOpenNotifications, setupMissing = 
           <Banner kind={a.bioNote.kind} className="bio-card__note" onClose={() => a.setBioNote(null)}>{a.bioNote.text}</Banner>
         )}
         {data.biometric?.policy === "required" && !data.biometric.has_device && !a.setupNeeded && a.unsupportedNote && (
-          <p className="hint">هذا الجهاز لا يدعم البصمة؛ ستُعلَّم بصماتك للمراجعة</p>
+          <p className="hint">{tr("هذا الجهاز لا يدعم البصمة؛ ستُعلَّم بصماتك للمراجعة", "This phone does not support fingerprints; your punches will be flagged for review")}</p>
         )}
         {a.syncNote && <Banner kind={a.syncNote.kind} onClose={() => a.setSyncNote(null)}>{a.syncNote.text}</Banner>}
         {waiting.length > 0 && (
           <p className="queue-count" role="status">
             <Icon name="phone" className="icon--inline" />
-            بانتظار الإرسال: {waiting.length} {online ? "— جارٍ الإرسال…" : ""}
+            {tr("بانتظار الإرسال: ", "Waiting to send: ")}{waiting.length} {online ? tr("— جارٍ الإرسال…", "— sending…") : ""}
           </p>
         )}
 

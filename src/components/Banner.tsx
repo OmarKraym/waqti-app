@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
+import { tr } from "../lib/i18n";
 
 /** Dismissible message line (success / warning / error). */
 export function Banner({ kind, children, onClose, className }: {
@@ -13,7 +14,7 @@ export function Banner({ kind, children, onClose, className }: {
       <Icon name={kind === "success" ? "check" : "alert"} className="banner__icon" />
       <span className="banner__text">{children}</span>
       {onClose && (
-        <button className="banner__close" aria-label="إغلاق" onClick={onClose}><Icon name="close" /></button>
+        <button className="banner__close" aria-label={tr("إغلاق", "Close")} onClick={onClose}><Icon name="close" /></button>
       )}
     </div>
   );

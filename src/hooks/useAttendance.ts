@@ -26,6 +26,7 @@ import { loadCalendar, saveCalendar, type Calendar } from "../lib/calendar";
 import type { AttendanceAction, AttendanceState } from "../lib/types";
 import type { ProfileInfo } from "../screens/Profile";
 import { useOnline } from "./index";
+import { tr } from "../lib/i18n";
 
 const SYNC_EVERY_MS = 30_000;
 
@@ -118,9 +119,9 @@ export function useAttendance({ user, onInfo }: {
       // The "saved on this phone" notice is out of date once the server has answered.
       if (r.sent.length > 0 || r.refused.length > 0) dispatch({ type: "DISMISS_NOTICE" });
       if (r.refused.length > 0) {
-        setSyncNote({ kind: "error", text: `لم يقبل الخادم ${r.refused.length} من التسجيلات المحفوظة على الجهاز. التفاصيل بالأسفل.` });
+        setSyncNote({ kind: "error", text: tr(`لم يقبل الخادم ${r.refused.length} من التسجيلات المحفوظة على الجهاز. التفاصيل بالأسفل.`, `The server did not accept ${r.refused.length} of the punches saved on this phone. Details below.`) });
       } else if (r.sent.length > 0) {
-        setSyncNote({ kind: "success", text: `تم إرسال ${r.sent.length} من التسجيلات المحفوظة على الجهاز وقبولها.` });
+        setSyncNote({ kind: "success", text: tr(`تم إرسال ${r.sent.length} من التسجيلات المحفوظة على الجهاز وقبولها.`, `${r.sent.length} punches saved on this phone were sent and accepted.`) });
       }
     } catch (e) {
       if (e instanceof AppError && e.code === "not_authenticated") await api.signOut(); // the queue stays saved

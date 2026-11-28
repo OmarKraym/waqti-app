@@ -1,5 +1,23 @@
 # Changelog
 
+## Arabic / English switch, and calm professional colours (2026-11-28) — branch `feature/i18n-calm-colors`; not deployed
+
+Omar: turn on the language switch (Arabic and English) and make the colours consistent and professional ("calm" option).
+
+- Language: Profile › «اللغة» is now a two-way switch (العربية / English). The choice is kept on the phone (`waqti-lang`,
+  like the theme); picking one reloads the app in it. `src/lib/i18n.ts` (`tr(ar, en)`, `LANG`, `LOCALE`, `setLang`); every
+  text of the app is wrapped in `tr` (about 670 texts: screens, errors, plurals, dates). English runs left to right
+  (`public/theme-init.js` sets `lang`/`dir` before the first paint), dates use en-GB, times show AM / PM, the back arrow and
+  row chevrons are mirrored, select arrows move to the right. Arabic stays the default. Names the server sends (company,
+  holidays, leave and permission types, notifications) stay as the company wrote them; inside English sentences they are
+  bidi-isolated so the order stays right.
+- Colours: one main colour (Google blue) for buttons, tabs, switches and the balance bar; white cards with a light grey
+  hairline (the trial card tints are removed with their tokens and contrast pairs); green / red / yellow only for statuses
+  (check-in / check-out, approved / rejected, pending, warnings). The permission type icon and the "left" chip of a
+  permission are grey now; a low or used-up permission keeps yellow / red.
+- Tests: `i18n.test.ts` (defaults, storage, direction, locale) and `i18n.en.test.ts` (plurals, errors, times and dates in
+  English; first paint left to right). 463 tests.
+
 ## Trial: soft tinted card backgrounds (2026-11-28) — branch `feature/card-tints`; not deployed
 
 Omar: try light colours on card backgrounds to tell them apart. One hue per role, Google 25-level tints with a matching hairline:

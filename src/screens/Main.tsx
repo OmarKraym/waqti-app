@@ -14,6 +14,7 @@ import { Notifications } from "./Notifications";
 import { Requests } from "./Requests";
 import { useRequests } from "../hooks/useRequests";
 import { Icon } from "../components";
+import { tr } from "../lib/i18n";
 
 type Tab = "today" | "requests" | "notifications";
 
@@ -155,15 +156,15 @@ export function Main({ user }: { user: SessionUser }) {
           <Notifications online={online} userId={user.id} onBack={() => go(lastTab)} />
         </div>
       )}
-      <nav className="tabbar" aria-label="التنقل الرئيسي" hidden={profile || tab === "notifications"}>
+      <nav className="tabbar" aria-label={tr("التنقل الرئيسي", "Main navigation")} hidden={profile || tab === "notifications"}>
         <button className={`tab${tab === "today" ? " is-active" : ""}`} aria-current={tab === "today" ? "page" : undefined} onClick={() => go("today")}>
           <Icon name={tab === "today" ? "homeFill" : "home"} />
-          <span>الرئيسية</span>
+          <span>{tr("الرئيسية", "Home")}</span>
         </button>
         <button className={`tab${tab === "requests" ? " is-active" : ""}`} aria-current={tab === "requests" ? "page" : undefined} onClick={() => go("requests")}>
           <Icon name={tab === "requests" ? "assignmentFill" : "assignment"} />
-          <span>الطلبات</span>
-          {count > 0 && <span className="badge" aria-label={`${count} بانتظار موافقتك`}>{count}</span>}
+          <span>{tr("الطلبات", "Requests")}</span>
+          {count > 0 && <span className="badge" aria-label={tr(`${count} بانتظار موافقتك`, `${count} waiting for your approval`)}>{count}</span>}
         </button>
       </nav>
 

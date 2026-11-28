@@ -1,6 +1,7 @@
 import type { AttendanceState } from "../../lib/types";
 import { Icon } from "../../components";
 import { ServerClock } from "./ServerClock";
+import { tr } from "../../lib/i18n";
 
 /** The hero card: who he is (small, on top), then the date, the live server clock and today's shift (the larger part). */
 export function StatusCard({ data, offsetMs, shift, job }: {
@@ -11,7 +12,7 @@ export function StatusCard({ data, offsetMs, shift, job }: {
   job: string | null;
 }) {
   return (
-    <section className="card card--blue hero" aria-label="ملخص اليوم والوقت الحالي">
+    <section className="card hero" aria-label={tr("ملخص اليوم والوقت الحالي", "Today and the current time")}>
       <div className="hero__who">
         <div className="u-min-w-0">
           <h1 className="hero__name u-truncate">{data.employee.full_name}</h1>
@@ -22,7 +23,7 @@ export function StatusCard({ data, offsetMs, shift, job }: {
       <div className="hero__time">
         <ServerClock offsetMs={offsetMs} timeZone={data.company.timezone} />
         {shift && (
-          <span className="tag" title="دوام اليوم">
+          <span className="tag" title={tr("دوام اليوم", "Today's shift")}>
             <Icon name="clock" />
             <span dir="ltr">{shift}</span>
           </span>

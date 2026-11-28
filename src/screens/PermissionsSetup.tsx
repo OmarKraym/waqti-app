@@ -8,11 +8,12 @@ import { BIO_HELP, bioReason, chromeTabUrl, deviceInfo, diagLine, geoHelp, geoPe
 import { readPushState, subscribe, type PushState } from "../lib/push";
 import type { LocationPolicy } from "../lib/types";
 import { Banner, Icon, type IconName, Button } from "../components";
+import { tr } from "../lib/i18n";
 
 type Status = "done" | "todo" | "blocked" | "busy";
 
 function Step({ icon, title, status, children }: { icon: IconName; title: string; status: Status; children?: React.ReactNode }) {
-  const label = status === "done" ? "تم" : status === "blocked" ? "يحتاج إجراء" : status === "busy" ? "…" : "مطلوب";
+  const label = status === "done" ? tr("تم", "Done") : status === "blocked" ? tr("يحتاج إجراء", "Needs action") : status === "busy" ? "…" : tr("مطلوب", "Required");
   return (
     <li className={`setup__step setup__step--${status}`}>
       <div className="setup__head">
@@ -120,7 +121,7 @@ export function PermissionsSetup({ user, locationPolicy, biometric, onDone }: {
       await registerDevice(api);
       const state = await api.getAttendanceState();
       if (state.biometric?.has_device) setHasDevice(true);
-      else setBioError("لم يكتمل تسجيل البصمة لهذا الجهاز. حاول مرة أخرى.");
+      else setBioError(tr("لم يكتمل تسجيل البصمة لهذا الجهاز. حاول مرة أخرى.", "Fingerprint registration on this phone did not finish. Try again."));
     } catch (e) {
       const err = e instanceof AppError ? e : new AppError("unknown", String(e));
       setBioError(ERROR_TEXT[err.code]);
@@ -144,9 +145,9 @@ export function PermissionsSetup({ user, locationPolicy, biometric, onDone }: {
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       setPushText(msg === "denied"
-        ? "رفضت الإشعارات. فعّلها من إعدادات الهاتف ← التطبيقات ← المتصفح (أو وقتي) ← الإشعارات."
-        : msg === "dismissed" ? "لم تُفعَّل. اضغط الزر مرة أخرى واختر «سماح»."
-        : "تعذّر تفعيل الإشعارات على هذا الجهاز. حاول لاحقًا من تبويب الإشعارات.");
+        ? tr("رفضت الإشعارات. فعّلها من إعدادات الهاتف ← التطبيقات ← المتصفح (أو وقتي) ← الإشعارات.", "You declined notifications. Turn them on in phone settings → Apps → the browser (or Waqti) → Notifications.")
+        : msg === "dismissed" ? tr("لم تُفعَّل. اضغط الزر مرة أخرى واختر «سماح».", "Not turned on. Tap the button again and choose “Allow”.")
+        : tr("تعذّر تفعيل الإشعارات على هذا الجهاز. حاول لاحقًا من تبويب الإشعارات.", "Could not turn on notifications on this device. Try later from the reminders screen."));
     } finally {
       setPushBusy(false);
       setPush(await readPushState());
@@ -165,32 +166,32 @@ export function PermissionsSetup({ user, locationPolicy, biometric, onDone }: {
   return (
     <main className="center-screen">
       <section className="card setup" aria-labelledby="perm-title">
-        <h2 id="perm-title" className="pad__title">جهّز هاتفك للبصمة</h2>
-        <p className="hint">اضغط كل زر، واختر «سماح» عندما يسألك الهاتف. هذا مرة واحدة فقط.</p>
+        <h2 id="perm-title" className="pad__title">{tr("جهّز هاتفك للبصمة", "Get your phone ready")}</h2>
+        <p className="hint">{tr("اضغط كل زر، واختر «سماح» عندما يسألك الهاتف. هذا مرة واحدة فقط.", "Tap each button and choose “Allow” when the phone asks. Only once.")}</p>
         <ol className="setup__list">
           {needLocation && (
-            <Step icon="pin" title="الموقع (GPS)" status={geo}>
-              {geo !== "done" && <p className="hint">نحتاج موقعك عند تسجيل الحضور والانصراف فقط.</p>}
+            <Step icon="pin" title={tr("الموقع (GPS)", "Location (GPS)")} status={geo}>
+              {geo !== "done" && <p className="hint">{tr("نحتاج موقعك عند تسجيل الحضور والانصراف فقط.", "We need your location only when you check in and out.")}</p>}
               {geoText && <Banner kind="warning" className="u-pre-line">{geoText}</Banner>}
               {geo === "blocked" && os === "android" && isStandalone && (
-                <a className="btn btn--block" href={chromeTabUrl(location.href)}>افتح وقتي في Chrome لتعديل الإذن</a>
+                <a className="btn btn--block" href={chromeTabUrl(location.href)}>{tr("افتح وقتي في Chrome لتعديل الإذن", "Open Waqti in Chrome to change the permission")}</a>
               )}
               {geoDiag && <p className="hint">{geoDiag}</p>}
               {geo !== "done" && (
                 <Button variant="primary" block onClick={askLocation} disabled={geo === "busy"} aria-busy={geo === "busy"}>
-                  {geo === "busy" ? "جارٍ تحديد موقعك…" : "السماح بالموقع"}
+                  {geo === "busy" ? tr("جارٍ تحديد موقعك…", "Getting your location…") : tr("السماح بالموقع", "Allow location")}
                 </Button>
               )}
             </Step>
           )}
           {needBio && (
-            <Step icon="fingerprint" title={os === "ios" ? "Face ID أو البصمة" : "البصمة"} status={bioStatus}>
+            <Step icon="fingerprint" title={os === "ios" ? tr("Face ID أو البصمة", "Face ID or fingerprint") : tr("البصمة", "Fingerprint")} status={bioStatus}>
               {!hasDevice && canBio && (
                 <>
-                  <p className="hint">يُسجَّل هاتف واحد لحسابك. شركتك تطلب هذه الخطوة.</p>
+                  <p className="hint">{tr("يُسجَّل هاتف واحد لحسابك. شركتك تطلب هذه الخطوة.", "One phone is registered to your account. Your company requires this step.")}</p>
                   {bioError && <Banner kind="error" onClose={() => setBioError(null)}>{bioError}</Banner>}
                   <Button variant="primary" block onClick={register} disabled={bioBusy} aria-busy={bioBusy}>
-                    {bioBusy ? "جارٍ التسجيل…" : os === "ios" ? "تسجيل Face ID" : "تسجيل البصمة"}
+                    {bioBusy ? tr("جارٍ التسجيل…", "Registering…") : os === "ios" ? tr("تسجيل Face ID", "Register Face ID") : tr("تسجيل البصمة", "Register fingerprint")}
                   </Button>
                 </>
               )}
@@ -198,35 +199,35 @@ export function PermissionsSetup({ user, locationPolicy, biometric, onDone }: {
                 <>
                   <Banner kind="warning">{BIO_HELP[bioReason(env)]}</Banner>
                   <p className="setup__diag" dir="auto">{diagLine(env)}</p>
-                  <Button variant="ghost" block onClick={() => void checkBio()}>أعد الفحص</Button>
-                  <p className="hint">إن لم ينجح: تستطيع المتابعة، وستُعلَّم بصماتك للمراجعة من الإدارة.</p>
+                  <Button variant="ghost" block onClick={() => void checkBio()}>{tr("أعد الفحص", "Check again")}</Button>
+                  <p className="hint">{tr("إن لم ينجح: تستطيع المتابعة، وستُعلَّم بصماتك للمراجعة من الإدارة.", "If it fails, you can continue; your punches will be flagged for the administration to review.")}</p>
                 </>
               )}
             </Step>
           )}
-          <Step icon="bell" title="الإشعارات (تذكير البصمة)" status={pushStatus}>
+          <Step icon="bell" title={tr("الإشعارات (تذكير البصمة)", "Notifications (punch reminders)")} status={pushStatus}>
             {push === "off" && (
               <>
-                <p className="hint">يصلك تذكير قبل بداية الدوام بـ 5 دقائق، وعند نهايته.</p>
+                <p className="hint">{tr("يصلك تذكير قبل بداية الدوام بـ 5 دقائق، وعند نهايته.", "You get a reminder 5 minutes before your shift starts, and when it ends.")}</p>
                 <Button variant="primary" block onClick={askPush} disabled={pushBusy} aria-busy={pushBusy}>
-                  {pushBusy ? "جارٍ التفعيل…" : "تفعيل الإشعارات"}
+                  {pushBusy ? tr("جارٍ التفعيل…", "Turning on…") : tr("تفعيل الإشعارات", "Turn on notifications")}
                 </Button>
               </>
             )}
             {push === "ios_install" && (
-              <Banner kind="warning">في الآيفون تعمل الإشعارات من التطبيق المثبّت فقط: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح وقتي من أيقونته، ثم فعّل الإشعارات.</Banner>
+              <Banner kind="warning">{tr("في الآيفون تعمل الإشعارات من التطبيق المثبّت فقط: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح وقتي من أيقونته، ثم فعّل الإشعارات.", "On iPhone, notifications only work from the installed app: tap Share, then “Add to Home Screen”, open Waqti from its icon, then turn on notifications.")}</Banner>
             )}
             {push === "denied" && (
-              <Banner kind="warning">الإشعارات ممنوعة لهذا التطبيق. فعّلها من إعدادات الهاتف ← التطبيقات ← المتصفح (أو وقتي) ← الإشعارات.</Banner>
+              <Banner kind="warning">{tr("الإشعارات ممنوعة لهذا التطبيق. فعّلها من إعدادات الهاتف ← التطبيقات ← المتصفح (أو وقتي) ← الإشعارات.", "Notifications are blocked for this app. Turn them on in phone settings → Apps → the browser (or Waqti) → Notifications.")}</Banner>
             )}
-            {push === "unsupported" && <p className="hint">هذا المتصفح لا يدعم الإشعارات. جرّب Chrome في الأندرويد.</p>}
+            {push === "unsupported" && <p className="hint">{tr("هذا المتصفح لا يدعم الإشعارات. جرّب Chrome في الأندرويد.", "This browser does not support notifications. Try Chrome on Android.")}</p>}
             {pushText && <Banner kind="warning">{pushText}</Banner>}
           </Step>
         </ol>
         <Button variant="primary" block onClick={finish} disabled={mustRegister}>
-          {allDone ? "ابدأ" : mustRegister ? "سجّل البصمة أولًا" : "متابعة"}
+          {allDone ? tr("ابدأ", "Start") : mustRegister ? tr("سجّل البصمة أولًا", "Register your fingerprint first") : tr("متابعة", "Continue")}
         </Button>
-        {!allDone && !mustRegister && <p className="hint">تستطيع إكمال الباقي لاحقًا من صفحة حسابك.</p>}
+        {!allDone && !mustRegister && <p className="hint">{tr("تستطيع إكمال الباقي لاحقًا من صفحة حسابك.", "You can finish the rest later from your profile.")}</p>}
       </section>
     </main>
   );

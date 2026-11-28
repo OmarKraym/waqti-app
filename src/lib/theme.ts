@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Light / dark / auto theme. The choice lives on the phone (not per account): it is about the screen, not the person.
 // The CSS does the colours (src/styles.css): "light" and "dark" set data-theme on <html>; "auto" sets nothing and the
 // CSS follows the phone's setting by itself. public/theme-init.js applies the saved choice before the first paint.
@@ -11,11 +12,11 @@ export const THEME_KEY = "waqti-theme";
 export const THEME_COLOR: Record<ResolvedTheme, string> = { light: "#f8f9fa", dark: "#202124" };
 
 export const THEME_CHOICES: readonly ThemeChoice[] = ["auto", "light", "dark"];
-export const THEME_LABEL: Record<ThemeChoice, string> = { auto: "تلقائي", light: "فاتح", dark: "داكن" };
+export const THEME_LABEL: Record<ThemeChoice, string> = { auto: tr("تلقائي", "Auto"), light: tr("فاتح", "Light"), dark: tr("داكن", "Dark") };
 export const THEME_HINT: Record<ThemeChoice, string> = {
-  auto: "يتبع إعداد هاتفك (فاتح أو داكن).",
-  light: "مظهر فاتح دائمًا.",
-  dark: "مظهر داكن دائمًا.",
+  auto: tr("يتبع إعداد هاتفك (فاتح أو داكن).", "Follows your phone (light or dark)."),
+  light: tr("مظهر فاتح دائمًا.", "Always light."),
+  dark: tr("مظهر داكن دائمًا.", "Always dark."),
 };
 
 /** Anything unknown (empty, old value, tampered) means "auto". */

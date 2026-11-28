@@ -3,6 +3,7 @@
 
 import { isQueuedEvent } from "./offlineQueue";
 import type { AttendanceAction, AttendanceEvent } from "./types";
+import { tr, LOCALE } from "./i18n";
 
 /** Calendar day of an instant in the company's time zone, as YYYY-MM-DD. */
 export function dayKey(iso: string | number, timeZone: string): string {
@@ -131,7 +132,7 @@ export function workedToday(rows: CardRow[], openSessionStart: string | null, no
 export function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return h > 0 ? `${h} س ${String(m).padStart(2, "0")} د` : `${m} د`;
+  return h > 0 ? tr(`${h} س ${String(m).padStart(2, "0")} د`, `${h} h ${String(m).padStart(2, "0")} min`) : tr(`${m} د`, `${m} min`);
 }
 
 /** The today card's two times: the first check-in and, when the day ends with one, the last check-out (pencil rows count). */
@@ -154,6 +155,6 @@ export function clockDuration(minutes: number): string {
 /** A log row's day (YYYY-MM-DD): the weekday in Arabic and "2026/11/23". */
 export function dayLabel(day: string, timeZone: string): { weekday: string; date: string } {
   const noon = new Date(`${day}T12:00:00Z`);
-  const weekday = new Intl.DateTimeFormat("ar-LY", { timeZone, weekday: "long" }).format(noon);
+  const weekday = new Intl.DateTimeFormat(LOCALE, { timeZone, weekday: "long" }).format(noon);
   return { weekday, date: day.replaceAll("-", "/") };
 }

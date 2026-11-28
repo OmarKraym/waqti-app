@@ -18,12 +18,13 @@ import {
 import { addDays, formatDay, formatMinutes } from "../lib/requests";
 import type { OvertimeItem, OvertimeOverview, OvertimePreview } from "../lib/types";
 import { AppBar, Banner, Button, Chip, ConfirmDialog, EmptyState, Icon, TimeField } from "../components";
+import { tr } from "../lib/i18n";
 
 type Done = (text: string, kind: "success" | "error") => void;
 
 const errText = (e: unknown) => {
   const code: AppErrorCode = e instanceof AppError ? e.code : "unknown";
-  return code === "network" ? "لم يصل رد من الخادم. حاول مرة أخرى." : ERROR_TEXT[code];
+  return code === "network" ? tr("لم يصل رد من الخادم. حاول مرة أخرى.", "No reply from the server. Try again.") : ERROR_TEXT[code];
 };
 
 // ---------------------------------------------------------------- assigned to me
@@ -33,7 +34,7 @@ export function MyOvertime({ data, online, onDone }: { data: OvertimeOverview; o
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="ot-mine-title">
-      <h2 id="ot-mine-title" className="section__title">العمل الإضافي المكلَّف به</h2>
+      <h2 id="ot-mine-title" className="section__title">{tr("العمل الإضافي المكلَّف به", "My overtime assignments")}</h2>
       <ul className="req-list">
         {items.map((o) => <li key={o.id}><MyOvertimeCard item={o} tz={data.timezone} online={online} onDone={onDone} /></li>)}
       </ul>
@@ -54,7 +55,7 @@ function MyOvertimeCard({ item, tz, online, onDone }: { item: OvertimeItem; tz: 
     try {
       await api.noteOvertime(item.id, note.trim());
       setWriting(false);
-      onDone(`أُرسلت ملاحظتك إلى ${item.assigned_by.full_name}.`, "success");
+      onDone(tr(`أُرسلت ملاحظتك إلى ${item.assigned_by.full_name}.`, `Your note was sent to ${item.assigned_by.full_name}.`), "success");
     } catch (e) {
       onDone(errText(e), "error");
     } finally {
@@ -65,28 +66,28 @@ function MyOvertimeCard({ item, tz, online, onDone }: { item: OvertimeItem; tz: 
   return (
     <article className={`req-card req-card--overtime req-card--${item.phase}`}>
       <header className="req-card__head">
-        <p className="req-card__title">عمل إضافي · {formatMinutes(item.minutes)}</p>
+        <p className="req-card__title">{tr("عمل إضافي · ", "Overtime · ")}{formatMinutes(item.minutes)}</p>
         <Chip status={`ot-${item.phase}`}>{PHASE_LABEL[item.phase]}</Chip>
       </header>
       <p className="req-card__period">{formatDay(overtimeDay(item, tz))}{" · "}<span>{overtimeHours(item, tz)}</span></p>
-      {item.task && <p className="req-card__reason">«{item.task}»</p>}
-      <p className="req-card__progress">كلّفك: {item.assigned_by.full_name}{item.phase === "cancelled" && item.cancelled_by_name ? ` · ألغاه: ${item.cancelled_by_name}` : ""}</p>
+      {item.task && <p className="req-card__reason">{tr("«", "“")}{item.task}{tr("»", "”")}</p>}
+      <p className="req-card__progress">{tr("كلّفك: ", "Assigned by: ")}{item.assigned_by.full_name}{item.phase === "cancelled" && item.cancelled_by_name ? tr(` · ألغاه: ${item.cancelled_by_name}`, ` · cancelled by: ${item.cancelled_by_name}`) : ""}</p>
       {actual && <p className="req-card__meta">{actual}</p>}
-      {item.employee_note && !writing && <p className="req-card__note">ملاحظتك: «{item.employee_note}»</p>}
+      {item.employee_note && !writing && <p className="req-card__note">{tr("ملاحظتك: «", "Your note: “")}{item.employee_note}{tr("»", "”")}</p>}
       {open && (writing ? (
         <div className="req-card__reject">
           <label className="field">
-            <span>ملاحظة لمن كلّفك (مثلًا: لا أستطيع الحضور ولماذا)</span>
+            <span>{tr("ملاحظة لمن كلّفك (مثلًا: لا أستطيع الحضور ولماذا)", "A note for who assigned you (e.g. I cannot come, and why)")}</span>
             <textarea value={note} maxLength={500} rows={2} onChange={(e) => setNote(e.target.value)} />
           </label>
           <div className="actions">
-            <Button onClick={() => setWriting(false)} disabled={busy}>تراجع</Button>
-            <Button variant="primary" onClick={send} disabled={busy || !online || !note.trim()} aria-busy={busy}>إرسال الملاحظة</Button>
+            <Button onClick={() => setWriting(false)} disabled={busy}>{tr("تراجع", "Back")}</Button>
+            <Button variant="primary" onClick={send} disabled={busy || !online || !note.trim()} aria-busy={busy}>{tr("إرسال الملاحظة", "Send note")}</Button>
           </div>
         </div>
       ) : (
         <Button variant="ghost" size="sm" className="req-card__cancel" onClick={() => setWriting(true)} disabled={!online}>
-          {item.employee_note ? "تعديل الملاحظة" : "لا أستطيع / ملاحظة"}
+          {item.employee_note ? tr("تعديل الملاحظة", "Edit note") : tr("لا أستطيع / ملاحظة", "I can't / note")}
         </Button>
       ))}
     </article>
@@ -101,11 +102,11 @@ export function TeamOvertime({ data, online, onDone, onAssign }: { data: Overtim
   return (
     <section aria-labelledby="ot-team-title">
       <div className="section__head">
-        <h2 id="ot-team-title" className="section__title">العمل الإضافي لفريقك</h2>
-        <Button size="sm" onClick={onAssign} disabled={!online}><Icon name="plus" />تكليف بعمل إضافي</Button>
+        <h2 id="ot-team-title" className="section__title">{tr("العمل الإضافي لفريقك", "Your team's overtime")}</h2>
+        <Button size="sm" onClick={onAssign} disabled={!online}><Icon name="plus" />{tr("تكليف بعمل إضافي", "Assign overtime")}</Button>
       </div>
       {items.length === 0 ? (
-        <EmptyState>لم تكلّف أحدًا بعد</EmptyState>
+        <EmptyState>{tr("لم تكلّف أحدًا بعد", "You have not assigned anyone yet")}</EmptyState>
       ) : (
         <ul className="req-list">
           {items.map((o) => <li key={o.id}><TeamOvertimeCard item={o} tz={data.timezone} online={online} onDone={onDone} /></li>)}
@@ -124,7 +125,7 @@ function TeamOvertimeCard({ item, tz, online, onDone }: { item: OvertimeItem; tz
     setBusy(true);
     try {
       await api.cancelOvertime(item.id);
-      onDone("أُلغي التكليف.", "success");
+      onDone(tr("أُلغي التكليف.", "The assignment was cancelled."), "success");
     } catch (e) {
       onDone(errText(e), "error");
     } finally {
@@ -137,21 +138,21 @@ function TeamOvertimeCard({ item, tz, online, onDone }: { item: OvertimeItem; tz
       <header className="req-card__head">
         <div className="u-min-w-0">
           <p className="req-card__who u-truncate">{item.employee.full_name}</p>
-          <p className="req-card__title">عمل إضافي · {formatMinutes(item.minutes)}</p>
+          <p className="req-card__title">{tr("عمل إضافي · ", "Overtime · ")}{formatMinutes(item.minutes)}</p>
         </div>
         <Chip status={`ot-${item.phase}`}>{PHASE_LABEL[item.phase]}</Chip>
       </header>
       <p className="req-card__period">{formatDay(overtimeDay(item, tz))}{" · "}<span>{overtimeHours(item, tz)}</span></p>
-      {item.task && <p className="req-card__reason">«{item.task}»</p>}
-      {item.employee_note && <p className="req-card__note">ملاحظة الموظف: «{item.employee_note}»</p>}
+      {item.task && <p className="req-card__reason">{tr("«", "“")}{item.task}{tr("»", "”")}</p>}
+      {item.employee_note && <p className="req-card__note">{tr("ملاحظة الموظف: «", "Employee's note: “")}{item.employee_note}{tr("»", "”")}</p>}
       {actual && <p className="req-card__meta">{actual}</p>}
       {item.phase === "upcoming" && (
-        <Button variant="ghost" size="sm" className="req-card__cancel" onClick={() => setAsking(true)} disabled={busy || !online}>إلغاء التكليف</Button>
+        <Button variant="ghost" size="sm" className="req-card__cancel" onClick={() => setAsking(true)} disabled={busy || !online}>{tr("إلغاء التكليف", "Cancel assignment")}</Button>
       )}
       {asking && (
-        <ConfirmDialog title="إلغاء التكليف" confirmLabel="إلغاء التكليف" danger busy={busy}
+        <ConfirmDialog title={tr("إلغاء التكليف", "Cancel assignment")} confirmLabel={tr("إلغاء التكليف", "Cancel assignment")} danger busy={busy}
           onConfirm={() => void cancel()} onCancel={() => setAsking(false)}>
-          إلغاء تكليف {item.employee.full_name}؟ سيصله إشعار بالإلغاء.
+          {tr("إلغاء تكليف ", "Cancel the assignment of ")}{item.employee.full_name}{tr("؟ سيصله إشعار بالإلغاء.", "? They will be notified.")}
         </ConfirmDialog>
       )}
     </article>
@@ -207,7 +208,7 @@ export function AssignOvertimeForm({ data, online, onClose, onSent }: {
       onSent(await api.assignOvertime(key.current.key, built.input));
     } catch (e) {
       setSendError(e instanceof AppError && e.code === "network"
-        ? "لم يصل رد من الخادم. اضغط «تكليف» مرة أخرى — لن يُكرَّر التكليف."
+        ? tr("لم يصل رد من الخادم. اضغط «تكليف» مرة أخرى — لن يُكرَّر التكليف.", "No reply from the server. Tap “Assign” again — it will not be assigned twice.")
         : errText(e));
     } finally {
       setSending(false);
@@ -219,43 +220,43 @@ export function AssignOvertimeForm({ data, online, onClose, onSent }: {
 
   return (
     <>
-    <AppBar title="تكليف بعمل إضافي" onBack={onClose} backDisabled={sending} />
+    <AppBar title={tr("تكليف بعمل إضافي", "Assign overtime")} onBack={onClose} backDisabled={sending} />
     <main className="container requests">
       <div className="form card">
         <label className="field">
-          <span>الموظف</span>
+          <span>{tr("الموظف", "Employee")}</span>
           <select value={draft.employee_id} onChange={(e) => set({ employee_id: e.target.value })}>
-            <option value="">اختر الموظف…</option>
+            <option value="">{tr("اختر الموظف…", "Choose the employee…")}</option>
             {direct.length > 0 && (
-              <optgroup label="يتبعونك مباشرة">
+              <optgroup label={tr("يتبعونك مباشرة", "Report to you directly")}>
                 {direct.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
               </optgroup>
             )}
             {below.length > 0 && (
-              <optgroup label="ضمن فريقك">
+              <optgroup label={tr("ضمن فريقك", "In your team")}>
                 {below.map((t) => <option key={t.id} value={t.id}>{t.full_name}{t.department ? ` — ${t.department}` : ""}</option>)}
               </optgroup>
             )}
           </select>
         </label>
         <label className="field">
-          <span>اليوم</span>
+          <span>{tr("اليوم", "Day")}</span>
           <input type="date" value={draft.date} min={data.today} max={addDays(data.today, 60)} onChange={(e) => set({ date: e.target.value })} />
         </label>
         <div className="stack">
-          <TimeField label="من الساعة" value={draft.from} step={5} onChange={(v) => set({ from: v })} />
-          <TimeField label="إلى الساعة" value={draft.to} step={5} onChange={(v) => set({ to: v })} />
+          <TimeField label={tr("من الساعة", "From")} value={draft.from} step={5} onChange={(v) => set({ from: v })} />
+          <TimeField label={tr("إلى الساعة", "To")} value={draft.to} step={5} onChange={(v) => set({ to: v })} />
         </div>
         <label className="field">
-          <span>المهمة (اختياري، يراها الموظف)</span>
-          <textarea value={draft.task} maxLength={500} rows={2} onChange={(e) => set({ task: e.target.value })} placeholder="مثال: جرد المخزن الرئيسي" />
+          <span>{tr("المهمة (اختياري، يراها الموظف)", "Task (optional, the employee sees it)")}</span>
+          <textarea value={draft.task} maxLength={500} rows={2} onChange={(e) => set({ task: e.target.value })} placeholder={tr("مثال: جرد المخزن الرئيسي", "e.g. main warehouse stock count")} />
         </label>
       </div>
 
       {problem ? (
         <p className="preview preview--bad" role="alert">{problem}</p>
       ) : built.ok && online && !current ? (
-        <p className="preview preview--muted" aria-live="polite">جارٍ التحقق…</p>
+        <p className="preview preview--muted" aria-live="polite">{tr("جارٍ التحقق…", "Checking…")}</p>
       ) : current ? (
         <div className="preview preview--ok" aria-live="polite">
           <p><strong>{formatMinutes(current.minutes)}</strong> · {shiftLine(current, tz)}</p>
@@ -264,10 +265,10 @@ export function AssignOvertimeForm({ data, online, onClose, onSent }: {
       ) : null}
 
       {sendError && <Banner kind="error">{sendError}</Banner>}
-      {!online && <Banner kind="warning">لا يوجد اتصال بالإنترنت.</Banner>}
+      {!online && <Banner kind="warning">{tr("لا يوجد اتصال بالإنترنت.", "No internet connection.")}</Banner>}
 
       <Button variant="primary" block send onClick={send} disabled={!canSend} aria-busy={sending}>
-        {sending ? "جارٍ الإرسال…" : "تكليف"}
+        {sending ? tr("جارٍ الإرسال…", "Sending…") : tr("تكليف", "Assign")}
       </Button>
     </main>
     </>

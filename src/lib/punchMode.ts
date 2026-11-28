@@ -2,6 +2,7 @@
 // these helpers only read its answer against the clock, so the button follows the time between two loads of the state.
 import { localHM } from "./requests";
 import type { AttendanceAction, PunchMode } from "./types";
+import { tr } from "./i18n";
 
 /** Checked in, and the check-out has not opened yet: the button waits. */
 export function isPunchLocked(mode: PunchMode | undefined, nowMs: number): boolean {
@@ -18,7 +19,7 @@ export function effectiveAction(action: AttendanceAction, mode: PunchMode | unde
 /** The line under the disabled button, or null. */
 export function lockedText(mode: PunchMode | undefined, timeZone: string): string | null {
   if (!mode?.auto || !mode.locked || !mode.flips_at) return null;
-  return `تم تسجيل حضورك. يفتح الانصراف الساعة ${localHM(mode.flips_at, timeZone)}`;
+  return tr(`تم تسجيل حضورك. يفتح الانصراف الساعة ${localHM(mode.flips_at, timeZone)}`, `You are checked in. Check-out opens at ${localHM(mode.flips_at, timeZone)}`);
 }
 
 /** The next moment (ms) the state must be loaded again: the flip time while it is ahead, then the reset at 00:00. */

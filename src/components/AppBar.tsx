@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { IconButton } from "./IconButton";
+import { tr } from "../lib/i18n";
 
 /** The same bar on every screen (design 2026-11): optional back arrow, title with an optional line under it, one action at the end. */
 export function AppBar({ title, sub, lead, onBack, backDisabled, action, className }: {
@@ -16,7 +17,7 @@ export function AppBar({ title, sub, lead, onBack, backDisabled, action, classNa
     <header className={`appbar${className ? ` ${className}` : ""}`}>
       <div className="appbar__lead">
         {onBack && (
-          <IconButton icon="back" label="رجوع" onClick={onBack} disabled={backDisabled} />
+          <IconButton icon="back" label={tr("رجوع", "Back")} onClick={onBack} disabled={backDisabled} />
         )}
         {lead}
         <div className="appbar__titles">

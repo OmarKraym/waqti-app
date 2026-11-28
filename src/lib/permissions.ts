@@ -2,6 +2,7 @@
 // Pure helpers (unit-tested); the screen is screens/PermissionsSetup.tsx. Nothing here throws.
 import type { BiometricState } from "./biometric";
 import { fromB64u, keysOf, VAPID_PUBLIC_KEY, type SubscriptionKeys } from "./push";
+import { tr } from "./i18n";
 
 export type Os = "ios" | "android" | "other";
 export interface DeviceInfo {
@@ -67,15 +68,15 @@ export function bioReason(e: BioEnv): BioReason {
 }
 
 export const BIO_HELP: Record<BioReason, string> = {
-  insecure: "افتح التطبيق من رابطه الرسمي (يبدأ بـ https) أو من أيقونته في الشاشة الرئيسية.",
-  in_app: "فتحت التطبيق من داخل تطبيق آخر (مثل واتساب أو فيسبوك أو إنستغرام)، والبصمة لا تعمل هناك. افتحه من Safari في الآيفون أو Chrome في الأندرويد، أو من أيقونته في الشاشة الرئيسية.",
-  old_ios: "نظام الهاتف قديم ولا يدعم البصمة في المتصفح. حدّث iOS من: الإعدادات ← عام ← تحديث البرنامج.",
-  no_webauthn: "هذا المتصفح لا يدعم البصمة. افتح التطبيق من Safari في الآيفون أو Chrome في الأندرويد.",
-  no_lock_ios: "فعّل Face ID (أو Touch ID) ورمز الدخول في الهاتف: الإعدادات ← Face ID ورمز الدخول. ثم ارجع واضغط «أعد الفحص».",
-  no_lock_android: "فعّل قفل الشاشة والبصمة في الهاتف: الإعدادات ← الأمان ← قفل الشاشة / بصمة الإصبع. ثم ارجع واضغط «أعد الفحص».",
+  insecure: tr("افتح التطبيق من رابطه الرسمي (يبدأ بـ https) أو من أيقونته في الشاشة الرئيسية.", "Open the app from its official link (starting with https) or from its home screen icon."),
+  in_app: tr("فتحت التطبيق من داخل تطبيق آخر (مثل واتساب أو فيسبوك أو إنستغرام)، والبصمة لا تعمل هناك. افتحه من Safari في الآيفون أو Chrome في الأندرويد، أو من أيقونته في الشاشة الرئيسية.", "You opened the app inside another app (like WhatsApp, Facebook or Instagram), where fingerprints do not work. Open it in Safari on iPhone or Chrome on Android, or from its home screen icon."),
+  old_ios: tr("نظام الهاتف قديم ولا يدعم البصمة في المتصفح. حدّث iOS من: الإعدادات ← عام ← تحديث البرنامج.", "The phone's system is too old for fingerprints in the browser. Update iOS: Settings → General → Software Update."),
+  no_webauthn: tr("هذا المتصفح لا يدعم البصمة. افتح التطبيق من Safari في الآيفون أو Chrome في الأندرويد.", "This browser does not support fingerprints. Open the app in Safari on iPhone or Chrome on Android."),
+  no_lock_ios: tr("فعّل Face ID (أو Touch ID) ورمز الدخول في الهاتف: الإعدادات ← Face ID ورمز الدخول. ثم ارجع واضغط «أعد الفحص».", "Turn on Face ID (or Touch ID) and a passcode: Settings → Face ID & Passcode. Then come back and tap “Check again”."),
+  no_lock_android: tr("فعّل قفل الشاشة والبصمة في الهاتف: الإعدادات ← الأمان ← قفل الشاشة / بصمة الإصبع. ثم ارجع واضغط «أعد الفحص».", "Turn on a screen lock and fingerprint: Settings → Security → Screen lock / Fingerprint. Then come back and tap “Check again”."),
 };
 
-const yesNo = (v: boolean | null | undefined) => (v === null || v === undefined ? "؟" : v ? "نعم" : "لا");
+const yesNo = (v: boolean | null | undefined) => (v === null || v === undefined ? tr("؟", "?") : v ? tr("نعم", "yes") : tr("لا", "no"));
 
 /** One short line the employee can send to the admin (a screenshot is enough). */
 export function diagLine(e: BioEnv): string {
@@ -83,10 +84,10 @@ export function diagLine(e: BioEnv): string {
   const os = d.os === "ios" ? "iOS" : d.os === "android" ? "Android" : "?";
   return [
     `${os} ${d.osVersion ?? "?"}`,
-    d.inApp ? `${d.browser} داخل ${d.inApp}` : d.browser,
-    `من الشاشة الرئيسية: ${yesNo(e.standalone)}`,
+    d.inApp ? tr(`${d.browser} داخل ${d.inApp}`, `${d.browser} inside ${d.inApp}`) : d.browser,
+    tr(`من الشاشة الرئيسية: ${yesNo(e.standalone)}`, `from home screen: ${yesNo(e.standalone)}`),
     `WebAuthn: ${yesNo(e.hasWebAuthn)}`,
-    `قفل/بصمة: ${yesNo(e.platformAuth)}`,
+    tr(`قفل/بصمة: ${yesNo(e.platformAuth)}`, `lock/fingerprint: ${yesNo(e.platformAuth)}`),
   ].join(" · ");
 }
 
@@ -115,12 +116,12 @@ export interface GeoContext {
 }
 
 const CHROME_SITE = (host: string) =>
-  `١. افتح تطبيق Chrome ← ⋮ (أعلى الشاشة) ← الإعدادات ← إعدادات المواقع ← الموقع.\n`
-  + `٢. فعّل «الموقع» إن كان مطفأً.\n`
-  + `٣. في قائمة «غير مسموح» اضغط ${host} واختر «سماح».`;
+  tr(`١. افتح تطبيق Chrome ← ⋮ (أعلى الشاشة) ← الإعدادات ← إعدادات المواقع ← الموقع.\n`, `1. Open Chrome → ⋮ (top of the screen) → Settings → Site settings → Location.\n`)
+  + tr(`٢. فعّل «الموقع» إن كان مطفأً.\n`, `2. Turn “Location” on if it is off.\n`)
+  + tr(`٣. في قائمة «غير مسموح» اضغط ${host} واختر «سماح».`, `3. Under “Blocked”, tap ${host} and choose “Allow”.`);
 const PHONE_CHROME =
-  "إعدادات الهاتف ← التطبيقات ← Chrome ← الأذونات ← الموقع ← «السماح أثناء استخدام التطبيق»، وفعّل «استخدام الموقع الدقيق».\n"
-  + "في شاومي وريدمي وبوكو: الإعدادات ← التطبيقات ← إدارة التطبيقات ← Chrome ← أذونات التطبيق ← الموقع ← «السماح أثناء الاستخدام».";
+  tr("إعدادات الهاتف ← التطبيقات ← Chrome ← الأذونات ← الموقع ← «السماح أثناء استخدام التطبيق»، وفعّل «استخدام الموقع الدقيق».\n", "Phone settings → Apps → Chrome → Permissions → Location → “Allow only while using the app”, and turn on “Use precise location”.\n")
+  + tr("في شاومي وريدمي وبوكو: الإعدادات ← التطبيقات ← إدارة التطبيقات ← Chrome ← أذونات التطبيق ← الموقع ← «السماح أثناء الاستخدام».", "On Xiaomi, Redmi and Poco: Settings → Apps → Manage apps → Chrome → App permissions → Location → “Allow only while using the app”.");
 
 /**
  * What to do when the phone gave no position. Once Chrome blocks the location it never asks again by itself.
@@ -131,22 +132,22 @@ export function geoHelp(kind: "ok" | "denied" | "unavailable" | "timeout" | "uns
   if (kind === "ok" || kind === "not_requested") return null;
   if (kind === "denied") {
     if (os === "ios") {
-      return "الموقع ممنوع لهذا التطبيق. افتح: الإعدادات ← الخصوصية والأمان ← خدمات الموقع، وشغّلها. ثم اختر Safari (أو المتصفح الذي تستخدمه) ← «أثناء استخدام التطبيق». ارجع واضغط «السماح بالموقع».";
+      return tr("الموقع ممنوع لهذا التطبيق. افتح: الإعدادات ← الخصوصية والأمان ← خدمات الموقع، وشغّلها. ثم اختر Safari (أو المتصفح الذي تستخدمه) ← «أثناء استخدام التطبيق». ارجع واضغط «السماح بالموقع».", "Location is blocked for this app. Open Settings → Privacy & Security → Location Services and turn it on. Then choose Safari (or your browser) → “While Using the App”. Come back and tap “Allow location”.");
     }
-    const host = ctx.host ?? "موقع وقتي";
+    const host = ctx.host ?? tr("موقع وقتي", "the Waqti site");
     if (ctx.blockedBy === "phone") {
-      return `Chrome يسمح لوقتي، لكن الهاتف لا يعطي Chrome الموقع:\n${PHONE_CHROME}\nثم ارجع واضغط «السماح بالموقع».`;
+      return tr(`Chrome يسمح لوقتي، لكن الهاتف لا يعطي Chrome الموقع:\n${PHONE_CHROME}\nثم ارجع واضغط «السماح بالموقع».`, `Chrome allows Waqti, but the phone does not give Chrome your location:\n${PHONE_CHROME}\nThen come back and tap “Allow location”.`);
     }
     const chrome = ctx.standalone === false
-      ? `اضغط القفل (أو ⓘ) بجانب الرابط ← الأذونات ← الموقع ← سماح.\nأو:\n${CHROME_SITE(host)}`
+      ? tr(`اضغط القفل (أو ⓘ) بجانب الرابط ← الأذونات ← الموقع ← سماح.\nأو:\n${CHROME_SITE(host)}`, `Tap the lock (or ⓘ) next to the address → Permissions → Location → Allow.\nOr:\n${CHROME_SITE(host)}`)
       : CHROME_SITE(host);
     if (ctx.blockedBy === "chrome") {
-      return `Chrome يمنع الموقع عن وقتي (الإعداد داخل Chrome، وليس في إعدادات الهاتف):\n${chrome}\nإن كان مسموحًا هناك: ${PHONE_CHROME}\nثم ارجع هنا.`;
+      return tr(`Chrome يمنع الموقع عن وقتي (الإعداد داخل Chrome، وليس في إعدادات الهاتف):\n${chrome}\nإن كان مسموحًا هناك: ${PHONE_CHROME}\nثم ارجع هنا.`, `Chrome blocks location for Waqti (the setting is inside Chrome, not in the phone settings):\n${chrome}\nIf it is allowed there: ${PHONE_CHROME}\nThen come back here.`);
     }
-    return `الموقع ممنوع لهذا التطبيق، والهاتف لن يسأل مرة أخرى بنفسه:\n${chrome}\nإن بقي ممنوعًا: ${PHONE_CHROME}\nثم ارجع واضغط «السماح بالموقع».`;
+    return tr(`الموقع ممنوع لهذا التطبيق، والهاتف لن يسأل مرة أخرى بنفسه:\n${chrome}\nإن بقي ممنوعًا: ${PHONE_CHROME}\nثم ارجع واضغط «السماح بالموقع».`, `Location is blocked for this app, and the phone will not ask again by itself:\n${chrome}\nIf it stays blocked: ${PHONE_CHROME}\nThen come back and tap “Allow location”.`);
   }
-  if (kind === "timeout") return "لم نصل إلى موقعك. شغّل GPS (الموقع) من الإعدادات السريعة، وانتقل إلى مكان مفتوح، ثم اضغط مرة أخرى.";
-  return "شغّل GPS (الموقع) من الإعدادات السريعة في الهاتف، ثم اضغط مرة أخرى.";
+  if (kind === "timeout") return tr("لم نصل إلى موقعك. شغّل GPS (الموقع) من الإعدادات السريعة، وانتقل إلى مكان مفتوح، ثم اضغط مرة أخرى.", "We could not get your location. Turn on GPS (Location) in quick settings, move to an open place, then tap again.");
+  return tr("شغّل GPS (الموقع) من الإعدادات السريعة في الهاتف، ثم اضغط مرة أخرى.", "Turn on GPS (Location) in your phone's quick settings, then tap again.");
 }
 
 /** This page in a normal Chrome tab (Android): it has the address bar and its lock, where the site's permissions are. */

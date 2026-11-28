@@ -8,7 +8,7 @@
   }
   .switch::before { content: ""; position: absolute; inset: -8px -2px; }
   /* a 48px-tall touch target */
-  .switch.is-active { background: var(--color-success); }
+  .switch.is-active { background: var(--color-accent); }
   .switch:disabled { opacity: .5; cursor: not-allowed; }
   .switch__knob {
     position: absolute; top: 4px; inset-inline-start: 4px; width: 24px; height: 24px; border-radius: var(--radius-round);

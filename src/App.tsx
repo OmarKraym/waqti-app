@@ -4,6 +4,7 @@ import { api, isMock } from "./lib/client";
 import { ChangePassword } from "./screens/ChangePassword";
 import { Login } from "./screens/Login";
 import { GateAfterPassword } from "./screens/GateAfterPassword";
+import { tr } from "./lib/i18n";
 
 type Gate = { status: "booting" } | { status: "ready"; user: SessionUser | null };
 
@@ -27,7 +28,7 @@ export function App() {
 
   return (
     <>
-      {isMock && <div className="mock-ribbon">وضع تجريبي — بيانات وهمية</div>}
+      {isMock && <div className="mock-ribbon">{tr("وضع تجريبي — بيانات وهمية", "Demo mode — sample data")}</div>}
       {gate.status === "booting" ? (
         <div className="center-screen" aria-busy="true">
           <div className="spinner" />

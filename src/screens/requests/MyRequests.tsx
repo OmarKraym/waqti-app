@@ -17,6 +17,7 @@ import { chargedLine } from "../../lib/leaveBalance";
 import { Button, Chip, ConfirmDialog, EmptyState, Icon } from "../../components";
 
 import { TYPE_ICON } from "./shared";
+import { tr } from "../../lib/i18n";
 
 // ---------------------------------------------------------------- my requests
 
@@ -28,9 +29,9 @@ export function MyRequests({ items, filtered = false, timeZone, online, onChange
 }) {
   return (
     <section aria-labelledby="mine-title">
-      <h2 id="mine-title" className="section__title">طلباتي</h2>
+      <h2 id="mine-title" className="section__title">{tr("طلباتي", "My requests")}</h2>
       {items.length === 0 ? (
-        <EmptyState>{filtered ? "لا توجد طلبات ضمن هذا التصنيف حاليًا" : "لا توجد طلبات بعد"}</EmptyState>
+        <EmptyState>{filtered ? tr("لا توجد طلبات ضمن هذا التصنيف حاليًا", "No requests with this status") : tr("لا توجد طلبات بعد", "No requests yet")}</EmptyState>
       ) : (
         <ul className="req-list">
           {items.map((r) => (
@@ -55,10 +56,10 @@ export function MyRequestCard({ item, timeZone, online, onChanged }: {
     setBusy(true);
     try {
       await api.cancelRequest(item.id);
-      onChanged("أُلغي الطلب.", "success");
+      onChanged(tr("أُلغي الطلب.", "The request was cancelled."), "success");
     } catch (e) {
       const code = e instanceof AppError ? e.code : "unknown";
-      onChanged(code === "network" ? "لم يصل رد. حدّث الصفحة لترى حالة الطلب." : ERROR_TEXT[code], "error");
+      onChanged(code === "network" ? tr("لم يصل رد. حدّث الصفحة لترى حالة الطلب.", "No reply. Refresh the page to see the request's status.") : ERROR_TEXT[code], "error");
     } finally {
       setBusy(false);
       setAsking(false);
@@ -76,7 +77,7 @@ export function MyRequestCard({ item, timeZone, online, onChanged }: {
         <Chip status={item.status}>{STATUS_LABEL[item.status]}</Chip>
       </header>
       {steps.length > 0 && (
-        <ol className="steps" aria-label="مسار الموافقة">
+        <ol className="steps" aria-label={tr("مسار الموافقة", "Approval path")}>
           {steps.map((s) => (
             <li key={s.step_order} className={`steps__step steps__step--${s.status}`} title={KIND_LABEL[s.kind]}>
               <span className="steps__dot" aria-hidden="true" />
@@ -94,12 +95,12 @@ export function MyRequestCard({ item, timeZone, online, onChanged }: {
         </span>
       </footer>
       {item.status === "pending" && (
-        <Button variant="ghost" size="sm" className="req-card__cancel" onClick={() => setAsking(true)} disabled={busy || !online}>إلغاء الطلب</Button>
+        <Button variant="ghost" size="sm" className="req-card__cancel" onClick={() => setAsking(true)} disabled={busy || !online}>{tr("إلغاء الطلب", "Cancel request")}</Button>
       )}
       {asking && (
-        <ConfirmDialog title="إلغاء الطلب" confirmLabel="إلغاء الطلب" danger busy={busy}
+        <ConfirmDialog title={tr("إلغاء الطلب", "Cancel request")} confirmLabel={tr("إلغاء الطلب", "Cancel request")} danger busy={busy}
           onConfirm={() => void cancel()} onCancel={() => setAsking(false)}>
-          إلغاء هذا الطلب؟ سيُسحب من مسار الموافقة.
+          {tr("إلغاء هذا الطلب؟ سيُسحب من مسار الموافقة.", "Cancel this request? It will be withdrawn from the approval path.")}
         </ConfirmDialog>
       )}
     </article>

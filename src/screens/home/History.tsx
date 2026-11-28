@@ -5,15 +5,16 @@ import { checkRange, defaultRange, historySummary, queryWindow } from "../../lib
 import { dayKey, earlierDays, type DayRow } from "../../lib/timecard";
 import { Button, Icon, Modal } from "../../components";
 import { LogList } from "./EarlierDays";
+import { tr } from "../../lib/i18n";
 
 /** One quiet row on Home: opens the attendance log of a period the employee picks. */
 export function HistoryButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <button type="button" className="card card--yellow history-btn" onClick={onOpen} aria-haspopup="dialog">
+    <button type="button" className="card history-btn" onClick={onOpen} aria-haspopup="dialog">
       <span className="history-btn__icon" aria-hidden="true"><Icon name="calendar" /></span>
       <span className="history-btn__text">
-        <span className="history-btn__title">سجل الدوام</span>
-        <span className="history-btn__sub">اختر فترة لعرض أيام حضورك وانصرافك</span>
+        <span className="history-btn__title">{tr("سجل الدوام", "Attendance log")}</span>
+        <span className="history-btn__sub">{tr("اختر فترة لعرض أيام حضورك وانصرافك", "Pick a period to see your attendance days")}</span>
       </span>
       <Icon name="chevron" className="history-btn__chevron" />
     </button>
@@ -43,7 +44,7 @@ export function HistorySheet({ timeZone, online, onClose }: { timeZone: string; 
     } catch (e) {
       const code = e instanceof AppError ? e.code : "unknown";
       if (code === "not_authenticated") return void api.signOut();
-      setError(code === "network" ? "تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : ERROR_TEXT[code]);
+      setError(code === "network" ? tr("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.", "Could not reach the server. Check your internet and try again.") : ERROR_TEXT[code]);
       setState("error");
     }
   }
@@ -51,23 +52,23 @@ export function HistorySheet({ timeZone, online, onClose }: { timeZone: string; 
   useEffect(() => { void show(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Modal title="سجل الدوام" onClose={onClose} sheet className="modal--tall">
+    <Modal title={tr("سجل الدوام", "Attendance log")} onClose={onClose} sheet className="modal--tall">
       <form className="history-form" onSubmit={(e) => { e.preventDefault(); void show(); }}>
         <div className="two">
           <label className="field">
-            <span>من</span>
+            <span>{tr("من", "From")}</span>
             <input type="date" value={range.from} max={today} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
           </label>
           <label className="field">
-            <span>إلى</span>
+            <span>{tr("إلى", "To")}</span>
             <input type="date" value={range.to} max={today} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
           </label>
         </div>
         {problem && <p className="form__error" role="alert">{problem}</p>}
-        {!online && <p className="form__error" role="alert">عرض السجل يحتاج اتصالًا بالإنترنت.</p>}
+        {!online && <p className="form__error" role="alert">{tr("عرض السجل يحتاج اتصالًا بالإنترنت.", "The log needs an internet connection.")}</p>}
         <Button type="submit" variant="primary" block disabled={!!problem || !online} aria-busy={state === "loading"}>
           {/* not disabled while loading: the focus stays in the window (Esc still closes it) */}
-          {state === "loading" ? "جارٍ التحميل…" : "عرض"}
+          {state === "loading" ? tr("جارٍ التحميل…", "Loading…") : tr("عرض", "Show")}
         </Button>
       </form>
       <div className="history-result" aria-live="polite">
@@ -81,7 +82,7 @@ export function HistorySheet({ timeZone, online, onClose }: { timeZone: string; 
         )}
       </div>
       <div className="modal__actions">
-        <Button variant="quiet" block onClick={onClose}>إغلاق</Button>
+        <Button variant="quiet" block onClick={onClose}>{tr("إغلاق", "Close")}</Button>
       </div>
     </Modal>
   );

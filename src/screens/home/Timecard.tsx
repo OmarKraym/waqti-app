@@ -4,11 +4,12 @@ import { clockDuration, todayEnds, workedToday, type CardRow } from "../../lib/t
 import type { AttendanceState, LocationStatus } from "../../lib/types";
 import { Icon } from "../../components";
 import { useServerNow } from "./ServerClock";
+import { tr } from "../../lib/i18n";
 
 const STATUS_TEXT: Partial<Record<LocationStatus, string>> = {
-  outside: "خارج النطاق",
-  unavailable: "بدون موقع",
-  inaccurate: "دقة ضعيفة",
+  outside: tr("خارج النطاق", "Outside area"),
+  unavailable: tr("بدون موقع", "No location"),
+  inaccurate: tr("دقة ضعيفة", "Poor accuracy"),
 };
 
 /** A check-out with no check-in before it (the employee forgot to check in). */
@@ -34,7 +35,7 @@ function Cell({ label, kind, row, timeZone, freshId }: { label: string; kind: "i
           {formatTime(row.time, timeZone)}
         </span>
       ) : (
-        <span className="today__time is-empty" dir="ltr" aria-label="لم يُسجَّل بعد">--:--</span>
+        <span className="today__time is-empty" dir="ltr" aria-label={tr("لم يُسجَّل بعد", "Not recorded yet")}>--:--</span>
       )}
     </div>
   );
@@ -49,42 +50,42 @@ export function Timecard({ data, rows, offsetMs, freshId }: { data: AttendanceSt
   const filled = rows.filter((r) => r.kind !== "empty");
   const detail = filled.length > 2 || filled.some((r) => r.kind === "pencil" || r.byAdmin || r.needsReview);
   return (
-    <section className="card card--green today" aria-label="حضور اليوم">
+    <section className="card today" aria-label={tr("حضور اليوم", "Today's attendance")}>
       <header className="today__head">
-        <h2 className="card__title">حضور اليوم</h2>
+        <h2 className="card__title">{tr("حضور اليوم", "Today's attendance")}</h2>
         <span className={`badge-status badge-status--${tone(data, rows)}`} role="status" aria-live="polite">
           <span className="badge-status__dot" aria-hidden="true" />
           {statusHeadline(data, rows, now, tz)}
         </span>
       </header>
       <div className="today__cells">
-        <Cell label="وقت الحضور" kind="in" row={firstIn} timeZone={tz} freshId={freshId} />
-        <Cell label="وقت الانصراف" kind="out" row={lastOut} timeZone={tz} freshId={freshId} />
+        <Cell label={tr("وقت الحضور", "Check-in")} kind="in" row={firstIn} timeZone={tz} freshId={freshId} />
+        <Cell label={tr("وقت الانصراف", "Check-out")} kind="out" row={lastOut} timeZone={tz} freshId={freshId} />
         <div className="today__cell">
-          <span className="today__label">إجمالي الساعات</span>
+          <span className="today__label">{tr("إجمالي الساعات", "Total hours")}</span>
           <span className={`today__time${worked > 0 ? "" : " is-empty"}`} dir="ltr">{clockDuration(worked)}</span>
         </div>
       </div>
       {detail && (
-        <ol className="today__list" aria-label="حركات اليوم">
+        <ol className="today__list" aria-label={tr("حركات اليوم", "Today's punches")}>
           {rows.map((r, i) => r.kind === "empty" ? null : (
             <li key={r.key} className="today__item">
               <span className={`today__kind today__kind--${r.action === "check_in" ? "in" : "out"}`}>
                 <Icon name={r.action === "check_in" ? "arrive" : "leave"} />
-                {r.action === "check_in" ? "حضور" : "انصراف"}
+                {r.action === "check_in" ? tr("حضور", "Check-in") : tr("انصراف", "Check-out")}
               </span>
               <span className={`today__item-time today__item-time--${r.action === "check_in" ? "in" : "out"}`} dir="ltr">{formatTime(r.time!, tz)}</span>
-              {r.kind === "pencil" && <span className="note-chip"><Icon name="phone" />لم يُرسل بعد</span>}
-              {r.kind === "stamped" && r.byAdmin && <span className="note-chip">أضافه المدير</span>}
+              {r.kind === "pencil" && <span className="note-chip"><Icon name="phone" />{tr("لم يُرسل بعد", "Not sent yet")}</span>}
+              {r.kind === "stamped" && r.byAdmin && <span className="note-chip">{tr("أضافه المدير", "Added by manager")}</span>}
               {r.kind === "stamped" && r.needsReview && (
-                <span className="note-chip note-chip--warning"><Icon name="alert" />{noCheckIn(rows, i) ? "بدون حضور مسجّل" : STATUS_TEXT[r.event!.location_status] ?? "للمراجعة"}</span>
+                <span className="note-chip note-chip--warning"><Icon name="alert" />{noCheckIn(rows, i) ? tr("بدون حضور مسجّل", "No check-in recorded") : STATUS_TEXT[r.event!.location_status] ?? tr("للمراجعة", "To review")}</span>
               )}
             </li>
           ))}
         </ol>
       )}
       {data.leave_today && filled.length === 0 && (
-        <p className="today__note">لا يُطلب منك البصم اليوم. وإن سجّلت حضورك يُلغى هذا اليوم من إجازتك.</p>
+        <p className="today__note">{tr("لا يُطلب منك البصم اليوم. وإن سجّلت حضورك يُلغى هذا اليوم من إجازتك.", "You do not need to punch today. If you check in, this day is removed from your leave.")}</p>
       )}
     </section>
   );

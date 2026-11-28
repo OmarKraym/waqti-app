@@ -25,9 +25,6 @@
   --palette-red-dark-tint: #3c2321; --palette-red-dark-tint-strong: #4a2a28; --palette-red-dark-line: #8c3b36;
   --palette-yellow-50: #fef7e0; --palette-yellow-200: #fde293; --palette-yellow-300: #fdd663; --palette-yellow-600: #f9ab00; --palette-yellow-text: #8f4f00;
   --palette-yellow-dark-tint: #3a3221; --palette-yellow-dark-line: #6b5a2a;
-  --palette-blue-25: #f2f6fe; --palette-blue-100: #d2e3fc; --palette-green-100: #ceead6; --palette-yellow-25: #fffbf0; --palette-yellow-100: #feefc3;
-  --palette-blue-dark-card: #212a37; --palette-blue-dark-card-line: #2e3c52; --palette-green-dark-card: #1f2b24; --palette-green-dark-card-line: #2c3f33;
-  --palette-yellow-dark-card: #2d2a21; --palette-yellow-dark-card-line: #463f2a;
   --palette-white: #ffffff;
   --palette-black: #000000;
   /* Translucent colours */
@@ -89,9 +86,6 @@
   --color-accent-tint: var(--palette-blue-50);
   --color-accent-glow: var(--palette-white);
   --color-focus: var(--palette-blue-600);
-  --card-blue-bg: var(--palette-blue-25); --card-blue-line: var(--palette-blue-100);
-  --card-green-bg: var(--palette-green-25); --card-green-line: var(--palette-green-100);
-  --card-yellow-bg: var(--palette-yellow-25); --card-yellow-line: var(--palette-yellow-100);
   --hero-bg: var(--palette-white);
   --hero-text: var(--palette-grey-900);
   --hero-text-muted: var(--palette-grey-700);
@@ -160,9 +154,6 @@
   --color-accent-tint: var(--palette-blue-dark-tint);
   --color-accent-glow: var(--palette-grey-900);
   --color-focus: var(--palette-blue-300);
-  --card-blue-bg: var(--palette-blue-dark-card); --card-blue-line: var(--palette-blue-dark-card-line);
-  --card-green-bg: var(--palette-green-dark-card); --card-green-line: var(--palette-green-dark-card-line);
-  --card-yellow-bg: var(--palette-yellow-dark-card); --card-yellow-line: var(--palette-yellow-dark-card-line);
   --hero-bg: var(--palette-grey-850);
   --hero-text: var(--palette-grey-200);
   --hero-text-muted: var(--palette-grey-500);
@@ -224,9 +215,6 @@
     --color-accent-tint: var(--palette-blue-dark-tint);
     --color-accent-glow: var(--palette-grey-900);
     --color-focus: var(--palette-blue-300);
-    --card-blue-bg: var(--palette-blue-dark-card); --card-blue-line: var(--palette-blue-dark-card-line);
-    --card-green-bg: var(--palette-green-dark-card); --card-green-line: var(--palette-green-dark-card-line);
-    --card-yellow-bg: var(--palette-yellow-dark-card); --card-yellow-line: var(--palette-yellow-dark-card-line);
     --hero-bg: var(--palette-grey-850);
     --hero-text: var(--palette-grey-200);
     --hero-text-muted: var(--palette-grey-500);

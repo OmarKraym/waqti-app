@@ -8,13 +8,14 @@ import { holidayItems, loadCalendar, saveCalendar, type Calendar } from "../lib/
 import { browserStorage, loadCachedState } from "../lib/offlineQueue";
 import { dayKey } from "../lib/timecard";
 import { AppBar, Banner, Icon, Switch, Button } from "../components";
+import { tr } from "../lib/i18n";
 
 type Note = { kind: "success" | "warning" | "error"; text: string } | null;
 
 const BEFORE_IN = [0, 5, 10, 15, 30, 60];
 const BEFORE_OUT = [0, 5, 10, 15, 30];
 
-const minutesLabel = (m: number, at: string) => (m === 0 ? at : m === 60 ? "قبلها بساعة" : `قبلها بـ ${m} دقيقة`);
+const minutesLabel = (m: number, at: string) => (m === 0 ? at : m === 60 ? tr("قبلها بساعة", "1 hour before") : tr(`قبلها بـ ${m} دقيقة`, `${m} minutes before`));
 
 /** One reminder: green icon for check-in, red for check-out; title and switch on one line; the time picker below. */
 function ReminderRow({ kind, id, title, selectLabel, on, value, options, atLabel, online, onToggle, onValue }: {
@@ -30,7 +31,7 @@ function ReminderRow({ kind, id, title, selectLabel, on, value, options, atLabel
         <Switch checked={on} labelledBy={`${id}-label`} disabled={!online} onChange={onToggle} />
       </div>
       <label className="rem-row__when">
-        <span>متى يصلك التذكير؟</span>
+        <span>{tr("متى يصلك التذكير؟", "When should it remind you?")}</span>
         <select aria-label={selectLabel} value={value} disabled={!online || !on} onChange={(e) => onValue(Number(e.target.value))}>
           {options.map((m) => <option key={m} value={m}>{minutesLabel(m, atLabel)}</option>)}
         </select>
@@ -51,14 +52,14 @@ function HolidaysCard({ userId }: { userId: string }) {
   const items = holidayItems(calendar, dayKey(Date.now(), tz));
   return (
     <section className="notif-card" aria-labelledby="holidays-title">
-      <h2 id="holidays-title" className="section__title">العطل الرسمية</h2>
+      <h2 id="holidays-title" className="section__title">{tr("العطل الرسمية", "Official holidays")}</h2>
       {items.length === 0 ? (
-        <p className="u-muted">لا توجد عطل رسمية قادمة.</p>
+        <p className="u-muted">{tr("لا توجد عطل رسمية قادمة.", "No upcoming official holidays.")}</p>
       ) : (
         <ul className="holidays">
           {items.map((h) => (
             <li key={`${h.name}-${h.when}`} className={[h.cancelled ? "is-cancelled" : "", h.kind === "annual_leave" ? "holidays__item--leave" : ""].join(" ").trim() || undefined}>
-              <span className="holidays__name">{h.name}{h.kind === "annual_leave" && <span className="holidays__tag">إجازة سنوية</span>}</span>
+              <span className="holidays__name">{h.name}{h.kind === "annual_leave" && <span className="holidays__tag">{tr("إجازة سنوية", "Annual leave")}</span>}</span>
               <span className="holidays__when" dir="auto">{h.when}</span>
               {h.note && <span className="holidays__note">{h.note}</span>}
             </li>
@@ -102,7 +103,7 @@ export function Notifications({ online, userId, onBack }: { online: boolean; use
 
   const fail = (e: unknown) => {
     const code = e instanceof AppError ? e.code : "unknown";
-    setNote({ kind: "error", text: code === "network" ? "لا يوجد اتصال بالخادم. حاول مرة أخرى." : ERROR_TEXT[code] });
+    setNote({ kind: "error", text: code === "network" ? tr("لا يوجد اتصال بالخادم. حاول مرة أخرى.", "No connection to the server. Try again.") : ERROR_TEXT[code] });
   };
 
   async function turnOn() {
@@ -112,13 +113,13 @@ export function Notifications({ online, userId, onBack }: { online: boolean; use
     try {
       const keys = await subscribe();
       await api.savePushSubscription(keys);
-      setNote({ kind: "success", text: "تم تفعيل الإشعارات على هذا الجهاز." });
+      setNote({ kind: "success", text: tr("تم تفعيل الإشعارات على هذا الجهاز.", "Notifications are on for this device.") });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
-      if (msg === "denied") setNote({ kind: "error", text: "رفضت الإذن بالإشعارات. يمكنك السماح بها لاحقًا من إعدادات المتصفح أو الهاتف." });
-      else if (msg === "dismissed") setNote({ kind: "warning", text: "لم تُفعَّل الإشعارات. اضغط «تفعيل الإشعارات» ثم اختر «سماح»." });
+      if (msg === "denied") setNote({ kind: "error", text: tr("رفضت الإذن بالإشعارات. يمكنك السماح بها لاحقًا من إعدادات المتصفح أو الهاتف.", "You declined notifications. You can allow them later in the browser or phone settings.") });
+      else if (msg === "dismissed") setNote({ kind: "warning", text: tr("لم تُفعَّل الإشعارات. اضغط «تفعيل الإشعارات» ثم اختر «سماح».", "Notifications are not on. Tap “Turn on notifications”, then choose “Allow”.") });
       else if (e instanceof AppError) fail(e);
-      else setNote({ kind: "error", text: "تعذّر تفعيل الإشعارات على هذا الجهاز." });
+      else setNote({ kind: "error", text: tr("تعذّر تفعيل الإشعارات على هذا الجهاز.", "Could not turn on notifications on this device.") });
     } finally {
       setBusy(false);
       refresh();
@@ -132,7 +133,7 @@ export function Notifications({ online, userId, onBack }: { online: boolean; use
     try {
       const endpoint = await unsubscribe();
       if (endpoint) await api.deletePushSubscription(endpoint);
-      setNote({ kind: "success", text: "أُوقفت الإشعارات على هذا الجهاز." });
+      setNote({ kind: "success", text: tr("أُوقفت الإشعارات على هذا الجهاز.", "Notifications are off for this device.") });
     } catch (e) {
       fail(e);
     } finally {
@@ -150,7 +151,7 @@ export function Notifications({ online, userId, onBack }: { online: boolean; use
       const sub = await currentSubscription();
       if (sub) await api.savePushSubscription(keysOf(sub));
       await api.testNotification();
-      setNote({ kind: "success", text: "أُرسل إشعار تجريبي. يصل خلال ثوانٍ." });
+      setNote({ kind: "success", text: tr("أُرسل إشعار تجريبي. يصل خلال ثوانٍ.", "A test notification was sent. It arrives within seconds.") });
     } catch (e) {
       fail(e);
     } finally {
@@ -174,70 +175,70 @@ export function Notifications({ online, userId, onBack }: { online: boolean; use
 
   return (
     <>
-    <AppBar title="التنبيهات" sub="تذكير الحضور والانصراف والعطل الرسمية" onBack={onBack} />
+    <AppBar title={tr("التنبيهات", "Reminders")} sub={tr("تذكير الحضور والانصراف والعطل الرسمية", "Check-in and check-out reminders, and official holidays")} onBack={onBack} />
     <main className="container notif">
-      {!online && <Banner kind="warning">الإعدادات تحتاج اتصالًا بالإنترنت.</Banner>}
+      {!online && <Banner kind="warning">{tr("الإعدادات تحتاج اتصالًا بالإنترنت.", "Settings need an internet connection.")}</Banner>}
       {note && <Banner kind={note.kind} onClose={() => setNote(null)}>{note.text}</Banner>}
 
       <HolidaysCard userId={userId} />
 
       <section className="notif-card" aria-labelledby="device-title">
-        <h2 id="device-title" className="section__title">هذا الجهاز</h2>
+        <h2 id="device-title" className="section__title">{tr("هذا الجهاز", "This device")}</h2>
         {push === null ? (
-          <p className="u-muted">جارٍ التحقق…</p>
+          <p className="u-muted">{tr("جارٍ التحقق…", "Checking…")}</p>
         ) : push === "on" ? (
           <>
-            <p className="state-line state-line--on"><Icon name="check" />الإشعارات مفعّلة على هذا الجهاز.</p>
+            <p className="state-line state-line--on"><Icon name="check" />{tr("الإشعارات مفعّلة على هذا الجهاز.", "Notifications are on for this device.")}</p>
             <div className="actions">
-              <Button onClick={test} disabled={busy || !online}>إرسال إشعار تجريبي</Button>
-              <Button variant="danger-text" onClick={turnOff} disabled={busy || !online}>إيقاف على هذا الجهاز</Button>
+              <Button onClick={test} disabled={busy || !online}>{tr("إرسال إشعار تجريبي", "Send a test notification")}</Button>
+              <Button variant="danger-text" onClick={turnOff} disabled={busy || !online}>{tr("إيقاف على هذا الجهاز", "Turn off on this device")}</Button>
             </div>
           </>
         ) : push === "off" ? (
           <>
-            <p className="state-line"><Icon name="bell" />فعّلها لتصلك الطلبات وتذكيرات الدوام حتى والتطبيق مغلق.</p>
+            <p className="state-line"><Icon name="bell" />{tr("فعّلها لتصلك الطلبات وتذكيرات الدوام حتى والتطبيق مغلق.", "Turn them on to get requests and shift reminders even when the app is closed.")}</p>
             <Button variant="primary" block onClick={turnOn} disabled={busy || !online} aria-busy={busy}>
-              {busy ? "جارٍ التفعيل…" : "تفعيل الإشعارات"}
+              {busy ? tr("جارٍ التفعيل…", "Turning on…") : tr("تفعيل الإشعارات", "Turn on notifications")}
             </Button>
           </>
         ) : push === "ios_install" ? (
-          <p>على iPhone تصل الإشعارات فقط من التطبيق المثبّت: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته ثم ارجع إلى هنا.</p>
+          <p>{tr("على iPhone تصل الإشعارات فقط من التطبيق المثبّت: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته ثم ارجع إلى هنا.", "On iPhone, notifications only come from the installed app: tap Share in Safari, then “Add to Home Screen”, open the app from its icon and come back here.")}</p>
         ) : push === "denied" ? (
-          <p className="state-line alert-text"><Icon name="alert" />الإشعارات محظورة لهذا التطبيق. اسمح بها من إعدادات المتصفح أو الهاتف، ثم ارجع إلى هنا.</p>
+          <p className="state-line alert-text"><Icon name="alert" />{tr("الإشعارات محظورة لهذا التطبيق. اسمح بها من إعدادات المتصفح أو الهاتف، ثم ارجع إلى هنا.", "Notifications are blocked for this app. Allow them in the browser or phone settings, then come back here.")}</p>
         ) : (
-          <p>هذا المتصفح لا يدعم الإشعارات. جرّب متصفح Chrome، أو ثبّت التطبيق على الشاشة الرئيسية.</p>
+          <p>{tr("هذا المتصفح لا يدعم الإشعارات. جرّب متصفح Chrome، أو ثبّت التطبيق على الشاشة الرئيسية.", "This browser does not support notifications. Try Chrome, or install the app on your home screen.")}</p>
         )}
       </section>
 
       <section className="notif-card" aria-labelledby="req-n-title">
-        <h2 id="req-n-title" className="section__title">الطلبات</h2>
-        <p className="notif-card__text">تصلك تلقائيًا: كل طلب ينتظر موافقتك عندما يصل دورك في مسار الموافقات، ونتيجة طلباتك (موافقة أو رفض).</p>
+        <h2 id="req-n-title" className="section__title">{tr("الطلبات", "Requests")}</h2>
+        <p className="notif-card__text">{tr("تصلك تلقائيًا: كل طلب ينتظر موافقتك عندما يصل دورك في مسار الموافقات، ونتيجة طلباتك (موافقة أو رفض).", "Sent automatically: every request that waits for your approval when your turn comes, and the result of your requests (approved or rejected).")}</p>
       </section>
 
       <section className="notif-card" aria-labelledby="rem-title">
-        <h2 id="rem-title" className="section__title">تذكير الحضور والانصراف</h2>
+        <h2 id="rem-title" className="section__title">{tr("تذكير الحضور والانصراف", "Check-in and check-out reminders")}</h2>
         {!settings ? (
           loadError ? (
-            <div className="state-row"><span className="u-muted">تعذّر تحميل الإعدادات.</span><Button size="sm" onClick={refresh}>إعادة المحاولة</Button></div>
+            <div className="state-row"><span className="u-muted">{tr("تعذّر تحميل الإعدادات.", "Could not load the settings.")}</span><Button size="sm" onClick={refresh}>{tr("إعادة المحاولة", "Try again")}</Button></div>
           ) : (
-            <p className="u-muted">جارٍ التحميل…</p>
+            <p className="u-muted">{tr("جارٍ التحميل…", "Loading…")}</p>
           )
         ) : (
           <>
             <ReminderRow
-              kind="in" id="rem-in" title="تذكير بتسجيل الحضور" selectLabel="وقت تذكير الحضور"
-              on={settings.remind_check_in} value={settings.check_in_before} options={BEFORE_IN} atLabel="عند بداية الدوام" online={online}
+              kind="in" id="rem-in" title={tr("تذكير بتسجيل الحضور", "Check-in reminder")} selectLabel={tr("وقت تذكير الحضور", "Check-in reminder time")}
+              on={settings.remind_check_in} value={settings.check_in_before} options={BEFORE_IN} atLabel={tr("عند بداية الدوام", "At shift start")} online={online}
               onToggle={(v) => save({ ...settings, remind_check_in: v })}
               onValue={(m) => save({ ...settings, check_in_before: m })}
             />
             <ReminderRow
-              kind="out" id="rem-out" title="تذكير بتسجيل الانصراف" selectLabel="وقت تذكير الانصراف"
-              on={settings.remind_check_out} value={settings.check_out_before} options={BEFORE_OUT} atLabel="عند نهاية الدوام" online={online}
+              kind="out" id="rem-out" title={tr("تذكير بتسجيل الانصراف", "Check-out reminder")} selectLabel={tr("وقت تذكير الانصراف", "Check-out reminder time")}
+              on={settings.remind_check_out} value={settings.check_out_before} options={BEFORE_OUT} atLabel={tr("عند نهاية الدوام", "At shift end")} online={online}
               onToggle={(v) => save({ ...settings, remind_check_out: v })}
               onValue={(m) => save({ ...settings, check_out_before: m })}
             />
             {(settings.remind_check_in || settings.remind_check_out) && settings.devices === 0 && (
-              <p className="hint alert-text">لن تصلك التذكيرات حتى تفعّل الإشعارات على جهاز واحد على الأقل.</p>
+              <p className="hint alert-text">{tr("لن تصلك التذكيرات حتى تفعّل الإشعارات على جهاز واحد على الأقل.", "You will not get reminders until notifications are on for at least one device.")}</p>
             )}
           </>
         )}

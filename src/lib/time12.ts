@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // 12-hour clock with ص (morning) / م (afternoon), Western digits. The server and the forms keep using 24-hour "HH:MM";
 // this file is only for what the employee reads and picks. Pure functions, unit-tested.
 
@@ -7,10 +8,13 @@ export function to12(h24: number, m: number): { h: number; mm: string; period: P
   return { h: h24 % 12 === 0 ? 12 : h24 % 12, mm: String(m).padStart(2, "0"), period: h24 < 12 ? "ص" : "م" };
 }
 
+/** How a period is written: ص / م in Arabic, AM / PM in English. */
+export const periodLabel = (p: Period): string => (p === "ص" ? tr("ص", "AM") : tr("م", "PM"));
+
 /** "8:05 ص" */
 export function format12(h24: number, m: number): string {
   const t = to12(h24, m);
-  return `${t.h}:${t.mm} ${t.period}`;
+  return `${t.h}:${t.mm} ${periodLabel(t.period)}`;
 }
 
 /** 12-hour pieces (hour 1-12, minutes "00"-"59", period) -> 24-hour "HH:MM". */

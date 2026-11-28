@@ -45,9 +45,15 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+/** Drawn for right-to-left (back = arrow_forward, chevron = chevron_left): mirrored in English (styles/components/icon.css). */
+const MIRRORED: ReadonlySet<IconName> = new Set<IconName>(["back", "chevron"]);
+
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
-    <svg className={`icon${className ? ` ${className}` : ""}`} viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+    <svg
+      className={`icon${MIRRORED.has(name) ? " icon--dir" : ""}${className ? ` ${className}` : ""}`}
+      viewBox="0 -960 960 960" aria-hidden="true" focusable="false"
+    >
       <path d={PATHS[name]} />
     </svg>
   );

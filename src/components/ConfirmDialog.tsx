@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
+import { tr } from "../lib/i18n";
 
 /**
  * «Are you sure?» in the app's own dialog (instead of window.confirm): focus is trapped, Esc and a tap outside cancel,
  * focus goes back where it was. The safe choice comes first, so it gets the focus; a destructive confirm is red.
  */
-export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = "تراجع", danger, busy, onConfirm, onCancel }: {
+export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = tr("تراجع", "Back"), danger, busy, onConfirm, onCancel }: {
   title: string;
   children: ReactNode;
   confirmLabel: string;

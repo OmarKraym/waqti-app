@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Company calendar (phase 16e): the name of the weekly day off, official holidays, today's holiday.
 // A copy is kept per account so the labels are right with no connection. Nothing here throws.
 export interface Calendar {
@@ -21,22 +22,22 @@ export interface CalendarDay {
 
 /** What the app calls the weekly day off (the company's text; "عطلة" until it is known). */
 export function offLabel(c: Calendar | null): string {
-  return c?.weekly_off_label?.trim() || "عطلة";
+  return c?.weekly_off_label?.trim() || tr("عطلة", "Day off");
 }
 
 /** The line on Home when today is an official holiday. */
 export function holidayBanner(c: Calendar | null): string | null {
-  return c?.today_holiday ? `اليوم عطلة رسمية: ${c.today_holiday}` : null;
+  return c?.today_holiday ? tr(`اليوم عطلة رسمية: ${c.today_holiday}`, `Today is an official holiday: ${c.today_holiday}`) : null;
 }
 
 export interface HolidayItem { name: string; when: string; note: string | null; cancelled: boolean; kind: "holiday" | "annual_leave" }
 
 /** The rules of an administration leave day, in one line. */
 function leaveDayNote(h: CalendarDay): string {
-  if (h.scope !== "all") return "إجازة سنوية لمن لا يحضر ولا يبصم (تُخصم من رصيده)";
-  const worked = h.worked_rule === "deduct" ? "تُخصم حتى لمن يحضر"
-    : h.worked_rule === "deduct_overtime" ? "من يحضر يُحسب وقته عملًا إضافيًا" : "من يحضر ويبصم لا تُخصم منه";
-  return ["إجازة سنوية للجميع (تُخصم من الرصيد)", worked, h.short_rule === "unpaid" ? "إن لم يكفِ رصيدك: بدون راتب" : null]
+  if (h.scope !== "all") return tr("إجازة سنوية لمن لا يحضر ولا يبصم (تُخصم من رصيده)", "Annual leave for whoever does not come in (taken from the balance)");
+  const worked = h.worked_rule === "deduct" ? tr("تُخصم حتى لمن يحضر", "taken even from those who come in")
+    : h.worked_rule === "deduct_overtime" ? tr("من يحضر يُحسب وقته عملًا إضافيًا", "whoever comes in gets overtime") : tr("من يحضر ويبصم لا تُخصم منه", "not taken from whoever comes in and punches");
+  return [tr("إجازة سنوية للجميع (تُخصم من الرصيد)", "Annual leave for everyone (taken from the balance)"), worked, h.short_rule === "unpaid" ? tr("إن لم يكفِ رصيدك: بدون راتب", "if your balance is not enough: unpaid") : null]
     .filter(Boolean).join(" · ");
 }
 
@@ -57,9 +58,9 @@ export function holidayItems(c: Calendar | null, today: string): HolidayItem[] {
     .sort((a, b) => a.start_date.localeCompare(b.start_date))
     .map((h) => ({
       name: h.name,
-      when: (h.start_date <= today ? "اليوم · " : h.start_date === nextDay(today) ? "غدًا · " : "")
+      when: (h.start_date <= today ? tr("اليوم · ", "Today · ") : h.start_date === nextDay(today) ? tr("غدًا · ", "Tomorrow · ") : "")
         + (h.end_date === h.start_date ? dmy(h.start_date) : `${dmy(h.start_date)} – ${dmy(h.end_date)}`),
-      note: h.cancelled ? "أُلغيت — الدوام كالمعتاد" : h.kind === "annual_leave" ? leaveDayNote(h) : h.repeats_yearly ? "كل سنة" : null,
+      note: h.cancelled ? tr("أُلغيت — الدوام كالمعتاد", "Cancelled — work as usual") : h.kind === "annual_leave" ? leaveDayNote(h) : h.repeats_yearly ? tr("كل سنة", "Every year") : null,
       cancelled: !!h.cancelled,
       kind: h.kind ?? "holiday",
     }));

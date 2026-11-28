@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { format12, from12, to12, wheelIndex, type Period } from "../lib/time12";
+import { format12, from12, periodLabel, to12, wheelIndex, type Period } from "../lib/time12";
 import { Modal } from "./Modal";
+import { tr } from "../lib/i18n";
 
 const ROW = 44; // keep in step with --wheel-row in styles/components/field.css
 const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
@@ -73,14 +74,14 @@ function Picker({ title, value, step, onDone, onClose }: {
     <Modal title={title} onClose={onClose} sheet>
       <div className="wheels" dir="ltr">
         <div className="wheels__band" aria-hidden="true" />
-        <Wheel label={`${title}: الساعة`} items={HOURS} index={h} onIndex={setH} />
+        <Wheel label={tr(`${title}: الساعة`, `${title}: hour`)} items={HOURS} index={h} onIndex={setH} />
         <span className="wheels__colon" aria-hidden="true">:</span>
-        <Wheel label={`${title}: الدقائق`} items={minutes} index={m} onIndex={setM} />
-        <Wheel label={`${title}: صباحاً أو مساءً`} items={PERIODS} index={p} onIndex={setP} />
+        <Wheel label={tr(`${title}: الدقائق`, `${title}: minutes`)} items={minutes} index={m} onIndex={setM} />
+        <Wheel label={tr(`${title}: صباحاً أو مساءً`, `${title}: AM or PM`)} items={PERIODS.map(periodLabel)} index={p} onIndex={setP} />
       </div>
       <div className="modal__actions">
-        <button type="button" className="btn btn--primary btn--block" onClick={done}>تم</button>
-        <button type="button" className="btn btn--block" onClick={onClose}>إلغاء</button>
+        <button type="button" className="btn btn--primary btn--block" onClick={done}>{tr("تم", "Done")}</button>
+        <button type="button" className="btn btn--block" onClick={onClose}>{tr("إلغاء", "Cancel")}</button>
       </div>
     </Modal>
   );
@@ -106,7 +107,7 @@ export function TimeField({ label, value, onChange, step = 5, disabled }: {
       <span id={`tf-${label}`}>{label}</span>
       <button type="button" className={`time-field__button${shown ? "" : " time-field__button--unset"}`} aria-labelledby={`tf-${label}`} aria-haspopup="dialog"
               disabled={disabled} onClick={() => setOpen(true)}>
-        <span dir="ltr">{shown || "اختر الوقت"}</span>
+        <span dir="ltr">{shown || tr("اختر الوقت", "Pick a time")}</span>
       </button>
       {open && (
         <Picker title={label} value={value} step={step} onClose={() => setOpen(false)}

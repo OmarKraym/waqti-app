@@ -1,4 +1,5 @@
 import type { LocationPolicy, LocationReading } from "./types";
+import { tr } from "./i18n";
 
 const LOCATION_TIMEOUT_MS = 12_000;
 
@@ -47,9 +48,9 @@ export function gpsPrompt(reading: LocationReading, grantedBefore: boolean = geo
   if (grantedBefore && reading.kind === "denied") return GPS_OFF;
   switch (reading.kind) {
     case "denied":
-      return "الموقع ممنوع لهذا التطبيق. اسمح له بالوصول إلى الموقع من إعدادات الهاتف أو المتصفح، وشغّل GPS، ثم اضغط مرة أخرى.";
+      return tr("الموقع ممنوع لهذا التطبيق. اسمح له بالوصول إلى الموقع من إعدادات الهاتف أو المتصفح، وشغّل GPS، ثم اضغط مرة أخرى.", "Location is blocked for this app. Allow it in the phone or browser settings, turn on GPS, then tap again.");
     case "timeout":
-      return "لم نصل إلى موقعك. تأكد أن GPS مشغّل وانتقل إلى مكان مفتوح، ثم اضغط مرة أخرى.";
+      return tr("لم نصل إلى موقعك. تأكد أن GPS مشغّل وانتقل إلى مكان مفتوح، ثم اضغط مرة أخرى.", "We could not get your location. Make sure GPS is on and move to an open place, then tap again.");
     case "unavailable":
     case "unsupported":
       return GPS_OFF;
@@ -58,7 +59,7 @@ export function gpsPrompt(reading: LocationReading, grantedBefore: boolean = geo
   }
 }
 
-const GPS_OFF = "شغّل GPS (خدمة الموقع) في هاتفك، ثم اضغط مرة أخرى.";
+const GPS_OFF = tr("شغّل GPS (خدمة الموقع) في هاتفك، ثم اضغط مرة أخرى.", "Turn on GPS (location) on your phone, then tap again.");
 
 // ---- "this phone gave a position once" (the permission was granted): kept on the phone, never cleared by the app.
 type Store = Pick<Storage, "getItem" | "setItem">;

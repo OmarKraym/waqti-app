@@ -18,35 +18,36 @@ import type {
   RequestType,
 } from "./types";
 import type { AppErrorCode } from "./errors";
+import { tr, LOCALE } from "./i18n";
 
 export const TYPE_LABEL: Record<RequestType, string> = {
-  leave: "إجازة",
-  permission: "إذن",
-  other: "طلب آخر",
+  leave: tr("إجازة", "Leave"),
+  permission: tr("إذن", "Permission"),
+  other: tr("طلب آخر", "Other request"),
 };
 
 export const LEAVE_LABEL: Record<LeaveType, string> = {
-  annual: "سنوية",
-  sick: "مرضية",
-  emergency: "اضطرارية",
-  marriage: "زواج",
-  maternity: "وضع",
-  unpaid: "بدون راتب",
-  custom: "خاصة",
+  annual: tr("سنوية", "Annual"),
+  sick: tr("مرضية", "Sick"),
+  emergency: tr("اضطرارية", "Emergency"),
+  marriage: tr("زواج", "Marriage"),
+  maternity: tr("وضع", "Maternity"),
+  unpaid: tr("بدون راتب", "Unpaid"),
+  custom: tr("خاصة", "Special"),
 };
 
 export const STATUS_LABEL: Record<RequestStatus, string> = {
-  pending: "قيد الموافقة",
-  approved: "مقبول",
-  rejected: "مرفوض",
-  cancelled: "ملغى",
+  pending: tr("قيد الموافقة", "Pending"),
+  approved: tr("مقبول", "Approved"),
+  rejected: tr("مرفوض", "Rejected"),
+  cancelled: tr("ملغى", "Cancelled"),
 };
 
 export const KIND_LABEL: Record<ApproverKind, string> = {
-  direct_manager: "المدير المباشر",
-  second_manager: "مدير المدير",
-  specific_employee: "موظف محدد",
-  hr: "الموارد البشرية",
+  direct_manager: tr("المدير المباشر", "Direct manager"),
+  second_manager: tr("مدير المدير", "Manager's manager"),
+  specific_employee: tr("موظف محدد", "Named employee"),
+  hr: tr("الموارد البشرية", "HR"),
 };
 
 /**
@@ -56,10 +57,10 @@ export const KIND_LABEL: Record<ApproverKind, string> = {
  */
 export function requestTitle(r: Pick<RequestItem, "type" | "leave_type"> & { permission_type?: string | null; kind_name?: string | null }): string {
   const kind = r.kind_name?.trim();
-  if (r.type === "leave" && kind) return kind.startsWith("إجازة") ? kind : `إجازة ${kind}`;
+  if (r.type === "leave" && kind) return kind.startsWith("إجازة") ? kind : tr(`إجازة ${kind}`, `Leave: \u2068${kind}\u2069`);
   if (r.type === "other" && kind) return kind;
-  if (r.type === "leave" && r.leave_type) return `إجازة ${LEAVE_LABEL[r.leave_type]}`;
-  if (r.type === "permission" && r.permission_type) return `إذن: ${r.permission_type}`;
+  if (r.type === "leave" && r.leave_type) return tr(`إجازة ${LEAVE_LABEL[r.leave_type]}`, `${LEAVE_LABEL[r.leave_type]} leave`);
+  if (r.type === "permission" && r.permission_type) return tr(`إذن: ${r.permission_type}`, `Permission: \u2068${r.permission_type}\u2069`);
   return TYPE_LABEL[r.type];
 }
 
@@ -118,9 +119,9 @@ export function addDays(date: string, n: number): string {
 }
 
 const dayFmt = (timeZone: string) =>
-  new Intl.DateTimeFormat("ar-LY", { timeZone, weekday: "long", day: "numeric", month: "long", numberingSystem: "latn" });
+  new Intl.DateTimeFormat(LOCALE, { timeZone, weekday: "long", day: "numeric", month: "long", numberingSystem: "latn" });
 const shortFmt = (timeZone: string) =>
-  new Intl.DateTimeFormat("ar-LY", { timeZone, day: "numeric", month: "long", numberingSystem: "latn" });
+  new Intl.DateTimeFormat(LOCALE, { timeZone, day: "numeric", month: "long", numberingSystem: "latn" });
 
 /** A calendar date (YYYY-MM-DD) for display: "الثلاثاء 3 نوفمبر". */
 export function formatDay(date: string): string {
@@ -145,20 +146,20 @@ export function formatPeriod(r: Pick<RequestItem, "type" | "start_at" | "end_at"
 
 /** "يوم واحد", "يومان", "3 أيام", "11 يومًا". Decimal days (half days) are shown as a number. */
 export function formatDays(n: number): string {
-  if (!Number.isInteger(n)) return `${n} يوم`;
-  if (n === 1) return "يوم واحد";
-  if (n === 2) return "يومان";
-  if (n >= 3 && n <= 10) return `${n} أيام`;
-  return `${n} يومًا`;
+  if (!Number.isInteger(n)) return tr(`${n} يوم`, `${n} days`);
+  if (n === 1) return tr("يوم واحد", "1 day");
+  if (n === 2) return tr("يومان", "2 days");
+  if (n >= 3 && n <= 10) return tr(`${n} أيام`, `${n} days`);
+  return tr(`${n} يومًا`, `${n} days`);
 }
 
 /** Minutes as hours: "ساعتان", "ساعة و30 د", "45 د". */
 export function formatMinutes(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
-  const hours = h === 0 ? "" : h === 1 ? "ساعة" : h === 2 ? "ساعتان" : h <= 10 ? `${h} ساعات` : `${h} ساعة`;
-  if (!hours) return `${m} د`;
-  return m === 0 ? hours : `${hours} و${m} د`;
+  const hours = h === 0 ? "" : h === 1 ? tr("ساعة", "1 hour") : h === 2 ? tr("ساعتان", "2 hours") : h <= 10 ? tr(`${h} ساعات`, `${h} hours`) : tr(`${h} ساعة`, `${h} hours`);
+  if (!hours) return tr(`${m} د`, `${m} min`);
+  return m === 0 ? hours : tr(`${hours} و${m} د`, `${hours} ${m} min`);
 }
 
 // ---------------------------------------------------------------- balances
@@ -176,9 +177,9 @@ export function permissionLeft(p: PermissionUsage): number | null {
 
 /** "مرة واحدة", "مرتان", "3 مرات", "11 مرة". */
 export function formatTimes(n: number): string {
-  if (n === 1) return "مرة واحدة";
-  if (n === 2) return "مرتان";
-  return n >= 3 && n <= 10 ? `${n} مرات` : `${n} مرة`;
+  if (n === 1) return tr("مرة واحدة", "once");
+  if (n === 2) return tr("مرتان", "twice");
+  return n >= 3 && n <= 10 ? tr(`${n} مرات`, `${n} times`) : tr(`${n} مرة`, `${n} times`);
 }
 
 // ---------------------------------------------------------------- approval progress
@@ -191,20 +192,20 @@ export function visibleSteps(steps: ApprovalStep[]): ApprovalStep[] {
 /** One line under a request: who has it now, or how it ended. */
 /** `decision_note` on a cancelled request exists only when the administration cancelled it (an employee cancels his own pending request without one). */
 export function progressLine(r: Pick<RequestItem, "status" | "steps"> & { decision_note?: string | null; company_leave_day_id?: string | null }): string {
-  if (r.company_leave_day_id) return r.status === "cancelled" ? "ألغتها الإدارة" : "سجّلتها الإدارة (إجازة سنوية من الإدارة)";
+  if (r.company_leave_day_id) return r.status === "cancelled" ? tr("ألغتها الإدارة", "Cancelled by the administration") : tr("سجّلتها الإدارة (إجازة سنوية من الإدارة)", "Recorded by the administration (annual leave)");
   const steps = visibleSteps(r.steps);
   if (r.status === "pending") {
     const at = steps.find((s) => s.status === "pending");
-    if (!at) return "قيد الموافقة";
+    if (!at) return tr("قيد الموافقة", "Pending");
     const who = at.approver_name && at.kind !== "hr" ? `${KIND_LABEL[at.kind]} (${at.approver_name})` : KIND_LABEL[at.kind];
-    return `بانتظار: ${who}`;
+    return tr(`بانتظار: ${who}`, `Waiting for: ${who}`);
   }
   if (r.status === "rejected") {
     const by = steps.find((s) => s.status === "rejected");
-    return by ? `رفضه: ${by.kind === "hr" ? KIND_LABEL.hr : (by.approver_name ?? KIND_LABEL[by.kind])}` : "مرفوض";
+    return by ? tr(`رفضه: ${by.kind === "hr" ? KIND_LABEL.hr : (by.approver_name ?? KIND_LABEL[by.kind])}`, `Rejected by: ${by.kind === "hr" ? KIND_LABEL.hr : (by.approver_name ?? KIND_LABEL[by.kind])}`) : tr("مرفوض", "Rejected");
   }
-  if (r.status === "approved") return "اكتملت الموافقات";
-  return r.decision_note ? "ألغته الإدارة" : "ألغيته";
+  if (r.status === "approved") return tr("اكتملت الموافقات", "Fully approved");
+  return r.decision_note ? tr("ألغته الإدارة", "Cancelled by the administration") : tr("ألغيته", "You cancelled it");
 }
 
 /** The note shown under a request: the reason when rejected, the administration's note when it cancelled (all or some days of a leave).

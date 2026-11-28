@@ -2,6 +2,7 @@
 import type { AppErrorCode } from "./errors";
 import { formatMinutes, localDate, localTime, zonedToUtc } from "./requests";
 import type { OvertimeInput, OvertimeItem, OvertimePreview } from "./types";
+import { tr } from "./i18n";
 
 export interface OvertimeDraft {
   employee_id: string;
@@ -26,7 +27,7 @@ export function overtimeInput(d: OvertimeDraft, timeZone: string): { ok: true; i
 }
 
 /** After "من": "ساعتين" not "ساعتان". */
-const ofMinutes = (m: number) => formatMinutes(m).replace(/^ساعتان/, "ساعتين");
+const ofMinutes = (m: number) => formatMinutes(m).replace(/^ساعتان/, tr("ساعتين", "2 hours"));
 
 export const overtimeSignature = (i: OvertimeInput) => JSON.stringify({ ...i, task: null });
 
@@ -37,29 +38,29 @@ export const overtimeHours = (o: Pick<OvertimeItem, "start_at" | "end_at">, time
 /** Limits after this assignment, e.g. "اليوم: ساعتان من 3 ساعات · الشهر: 5 ساعات من 20 ساعة". */
 export function limitsLine(p: OvertimePreview): string {
   const part = (label: string, used: number, limit: number | null) =>
-    limit === null ? `${label}: ${formatMinutes(used + p.minutes)} (بلا حد)` : `${label}: ${formatMinutes(used + p.minutes)} من ${ofMinutes(limit)}`;
-  return `${part("اليوم", p.used_day, p.limit_day)} · ${part("الشهر", p.used_month, p.limit_month)}`;
+    limit === null ? tr(`${label}: ${formatMinutes(used + p.minutes)} (بلا حد)`, `${label}: ${formatMinutes(used + p.minutes)} (no limit)`) : tr(`${label}: ${formatMinutes(used + p.minutes)} من ${ofMinutes(limit)}`, `${label}: ${formatMinutes(used + p.minutes)} of ${ofMinutes(limit)}`);
+  return `${part(tr("اليوم", "Day"), p.used_day, p.limit_day)} · ${part(tr("الشهر", "Month"), p.used_month, p.limit_month)}`;
 }
 
 /** The employee's shift that day, so the manager sees why a time is refused. */
 export function shiftLine(p: OvertimePreview, timeZone: string): string {
   return p.shift_start && p.shift_end
-    ? `دوامه هذا اليوم \u2066${localTime(p.shift_start, timeZone)}–${localTime(p.shift_end, timeZone)}\u2069` // LTR isolate: hours never flip
-    : "هذا اليوم عطلته";
+    ? tr(`دوامه هذا اليوم \u2066${localTime(p.shift_start, timeZone)}–${localTime(p.shift_end, timeZone)}\u2069`, `Their shift that day \u2066${localTime(p.shift_start, timeZone)}–${localTime(p.shift_end, timeZone)}\u2069`) // LTR isolate: hours never flip
+    : tr("هذا اليوم عطلته", "That day is their day off");
 }
 
 /** Assigned vs worked, e.g. "عمل ساعة و35 د من ساعتين". */
 export function actualLine(o: Pick<OvertimeItem, "phase" | "minutes" | "actual_minutes">): string | null {
   if (o.phase === "upcoming" || o.phase === "cancelled" || o.actual_minutes === null) return null;
-  if (o.actual_minutes === 0) return o.phase === "now" ? "لم يسجّل حضوره بعد" : "لم يسجّل حضورًا في وقت التكليف";
-  return `${o.phase === "now" ? "حتى الآن" : "عمل"} ${formatMinutes(o.actual_minutes)} من ${ofMinutes(o.minutes)}`;
+  if (o.actual_minutes === 0) return o.phase === "now" ? tr("لم يسجّل حضوره بعد", "Not checked in yet") : tr("لم يسجّل حضورًا في وقت التكليف", "No check-in during the assignment");
+  return tr(`${o.phase === "now" ? tr("حتى الآن", "So far") : tr("عمل", "Worked")} ${formatMinutes(o.actual_minutes)} من ${ofMinutes(o.minutes)}`, `${o.phase === "now" ? tr("حتى الآن", "So far") : tr("عمل", "Worked")} ${formatMinutes(o.actual_minutes)} of ${ofMinutes(o.minutes)}`);
 }
 
 export const PHASE_LABEL: Record<OvertimeItem["phase"], string> = {
-  upcoming: "قادم",
-  now: "جارٍ الآن",
-  done: "انتهى",
-  cancelled: "ملغى",
+  upcoming: tr("قادم", "Upcoming"),
+  now: tr("جارٍ الآن", "Now"),
+  done: tr("انتهى", "Done"),
+  cancelled: tr("ملغى", "Cancelled"),
 };
 
 /** Upcoming and running first (soonest first), then the past (latest first). */

@@ -4,6 +4,7 @@
 // iPhone / iPad: there is no such event, so the line only shows the instruction the app already uses elsewhere.
 // Nothing here ever throws: storage can be blocked (private mode), and the app must work without it.
 import { isIosDevice, isStandalone } from "./push";
+import { tr } from "./i18n";
 
 export type InstallState = "hidden" | "prompt" | "ios";
 
@@ -25,7 +26,7 @@ export function installState(e: InstallEnv): InstallState {
 }
 
 /** The words the app already uses for iPhone (the same sentence ends the "install first" screen). */
-export const IOS_INSTALL_TEXT = "اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»، وافتح وقتي من الأيقونة.";
+export const IOS_INSTALL_TEXT = tr("اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»، وافتح وقتي من الأيقونة.", "Tap Share in Safari, then “Add to Home Screen”, and open Waqti from its icon.");
 
 export interface InstallSnapshot {
   hasPrompt: boolean;

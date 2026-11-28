@@ -17,9 +17,10 @@
 // - After a network error we do not know if the punch was saved, so we never say "failed" or
 //   "saved". A retry reuses the same request_id, so the server can never record it twice.
 
-import { clockParts, format12, zonedHMS } from "./time12";
+import { clockParts, format12, periodLabel, zonedHMS } from "./time12";
 import { AppError, ERROR_TEXT } from "./errors";
 import type { AttendanceAction, AttendanceState, LocationReading, LocationStatus, PunchResult } from "./types";
+import { tr, LOCALE } from "./i18n";
 
 export interface Pending {
   request_id: string;
@@ -145,52 +146,52 @@ function applyResult(data: AttendanceState, r: PunchResult): AttendanceState {
 }
 
 const REVIEW_REASON: Partial<Record<LocationStatus, string>> = {
-  outside: "خارج نطاق مكان العمل",
-  unavailable: "الموقع غير متاح",
-  inaccurate: "دقة الموقع ضعيفة",
+  outside: tr("خارج نطاق مكان العمل", "outside the workplace area"),
+  unavailable: tr("الموقع غير متاح", "location unavailable"),
+  inaccurate: tr("دقة الموقع ضعيفة", "poor location accuracy"),
 };
 
 export function successNotice(r: PunchResult, timeZone: string): Notice {
-  const what = r.action === "check_in" ? "الحضور" : "الانصراف";
+  const what = r.action === "check_in" ? tr("الحضور", "Check-in") : tr("الانصراف", "Check-out");
   const at = formatTime(r.server_time, timeZone);
   if (r.leave_day_cancelled) {
     // Phase 22: his own punch cancelled today's day of his leave. Nothing to review because of the leave; another reason still is.
-    const head = r.missing_checkin ? `تم تسجيل الانصراف الساعة ${at} بدون حضور مسجّل.` : `تم تسجيل ${what} الساعة ${at}.`;
+    const head = r.missing_checkin ? tr(`تم تسجيل الانصراف الساعة ${at} بدون حضور مسجّل.`, `Check-out recorded at ${at} with no check-in.`) : tr(`تم تسجيل ${what} الساعة ${at}.`, `${what} recorded at ${at}.`);
     const why = r.missing_checkin
-      ? " وسيُراجع الانصراف من الإدارة."
+      ? tr(" وسيُراجع الانصراف من الإدارة.", " The check-out will be reviewed by the administration.")
       : r.needs_review
-        ? ` مع ملاحظة للمراجعة: ${REVIEW_REASON[r.location_status] ?? "يحتاج مراجعة"}.`
+        ? tr(` مع ملاحظة للمراجعة: ${REVIEW_REASON[r.location_status] ?? tr("يحتاج مراجعة", "needs review")}.`, ` with a note for review: ${REVIEW_REASON[r.location_status] ?? tr("يحتاج مراجعة", "needs review")}.`)
         : "";
-    return { kind: r.needs_review ? "warning" : "success", text: `${head} أُلغي هذا اليوم من إجازتك.${why}` };
+    return { kind: r.needs_review ? "warning" : "success", text: tr(`${head} أُلغي هذا اليوم من إجازتك.${why}`, `${head} This day was removed from your leave.${why}`) };
   }
   if (r.on_approved_leave) {
     // A leave day the company granted (flagged for the manager, who may cancel the leave) or one the manager restored (nothing to say).
-    const head = r.missing_checkin ? `تم تسجيل الانصراف الساعة ${at} بدون حضور مسجّل.` : `تم تسجيل ${what} الساعة ${at}.`;
+    const head = r.missing_checkin ? tr(`تم تسجيل الانصراف الساعة ${at} بدون حضور مسجّل.`, `Check-out recorded at ${at} with no check-in.`) : tr(`تم تسجيل ${what} الساعة ${at}.`, `${what} recorded at ${at}.`);
     const tail = r.needs_review
-      ? "لديك إجازة معتمدة اليوم؛ سيراجع المدير هذه الحركة وقد تُلغى إجازتك أو بعض أيامها."
-      : "لديك إجازة معتمدة اليوم.";
+      ? tr("لديك إجازة معتمدة اليوم؛ سيراجع المدير هذه الحركة وقد تُلغى إجازتك أو بعض أيامها.", "You have approved leave today; your manager will review this punch and may cancel your leave or some of its days.")
+      : tr("لديك إجازة معتمدة اليوم.", "You have approved leave today.");
     return { kind: "warning", text: `${head} ${tail}` };
   }
   if (r.missing_checkin) {
-    return { kind: "warning", text: `تم تسجيل الانصراف الساعة ${at} بدون حضور مسجّل، وسيُراجع من الإدارة.` };
+    return { kind: "warning", text: tr(`تم تسجيل الانصراف الساعة ${at} بدون حضور مسجّل، وسيُراجع من الإدارة.`, `Check-out recorded at ${at} with no check-in; the administration will review it.`) };
   }
   if (r.needs_review) {
-    const why = REVIEW_REASON[r.location_status] ?? "يحتاج مراجعة";
-    return { kind: "warning", text: `تم تسجيل ${what} الساعة ${at}، مع ملاحظة للمراجعة: ${why}.` };
+    const why = REVIEW_REASON[r.location_status] ?? tr("يحتاج مراجعة", "needs review");
+    return { kind: "warning", text: tr(`تم تسجيل ${what} الساعة ${at}، مع ملاحظة للمراجعة: ${why}.`, `${what} recorded at ${at}, with a note for review: ${why}.`) };
   }
-  return { kind: "success", text: `تم تسجيل ${what} الساعة ${at}.` };
+  return { kind: "success", text: tr(`تم تسجيل ${what} الساعة ${at}.`, `${what} recorded at ${at}.`) };
 }
 
 export function queuedNotice(action: AttendanceAction, at: string, timeZone: string): Notice {
-  const what = action === "check_in" ? "الحضور" : "الانصراف";
+  const what = action === "check_in" ? tr("الحضور", "Check-in") : tr("الانصراف", "Check-out");
   return {
     kind: "warning",
-    text: `حُفظ ${what} على هذا الجهاز الساعة ${formatTime(at, timeZone)}، ولم يُعتمد بعد. يُرسل تلقائيًا عند عودة الإنترنت.`,
+    text: tr(`حُفظ ${what} على هذا الجهاز الساعة ${formatTime(at, timeZone)}، ولم يُعتمد بعد. يُرسل تلقائيًا عند عودة الإنترنت.`, `${what} saved on this phone at ${formatTime(at, timeZone)}, not confirmed yet. It is sent automatically when the internet is back.`),
   };
 }
 
 export function actionLabel(a: AttendanceAction): string {
-  return a === "check_in" ? "تسجيل الحضور" : "تسجيل الانصراف";
+  return a === "check_in" ? tr("تسجيل الحضور", "Check in") : tr("تسجيل الانصراف", "Check out");
 }
 
 export function formatTime(iso: string, timeZone: string): string {
@@ -201,11 +202,11 @@ export function formatTime(iso: string, timeZone: string): string {
 /** Live clock with seconds ("8:05:09 م"). Stamps and history use formatTime. */
 export function formatClock(iso: string, timeZone: string): string {
   const c = clockParts(iso, timeZone);
-  return `${c.hm}:${c.ss} ${c.period}`;
+  return `${c.hm}:${c.ss} ${periodLabel(c.period)}`;
 }
 
 export function formatDate(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("ar-LY", {
+  return new Intl.DateTimeFormat(LOCALE, {
     timeZone,
     weekday: "long",
     day: "numeric",

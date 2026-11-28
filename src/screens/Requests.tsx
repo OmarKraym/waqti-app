@@ -14,14 +14,15 @@ import { Inbox } from "./requests/Inbox";
 import { Balances, PermissionUsage } from "./requests/Balances";
 import { MyRequests } from "./requests/MyRequests";
 import { NewRequestForm } from "./requests/NewRequestForm";
+import { tr } from "../lib/i18n";
 type Note = { kind: "success" | "warning" | "error"; text: string };
 type View = "mine" | "team";
 type Filter = "all" | Extract<RequestStatus, "pending" | "approved" | "rejected">;
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: "all", label: "الكل" },
-  { key: "pending", label: "قيد المراجعة" },
-  { key: "approved", label: "مقبول" },
-  { key: "rejected", label: "مرفوض" },
+  { key: "all", label: tr("الكل", "All") },
+  { key: "pending", label: tr("قيد المراجعة", "Pending") },
+  { key: "approved", label: tr("مقبول", "Approved") },
+  { key: "rejected", label: tr("مرفوض", "Rejected") },
 ];
 
 export function Requests({ data, online, compose }: {
@@ -53,7 +54,7 @@ export function Requests({ data, online, compose }: {
         onClose={() => setAssigning(false)}
         onSent={(o) => {
           setAssigning(false);
-          done(`كُلِّف ${o.employee.full_name}، ووصله إشعار.`, "success");
+          done(tr(`كُلِّف ${o.employee.full_name}، ووصله إشعار.`, `${o.employee.full_name} was assigned and notified.`), "success");
         }}
       />
     );
@@ -82,15 +83,15 @@ export function Requests({ data, online, compose }: {
   const mine = overview ? (filter === "all" ? overview.requests : overview.requests.filter((r) => r.status === filter)) : [];
   const newButton = (
     <Button variant="primary" size="sm" className="appbar__action" onClick={() => { setNote(null); setComposing({ type: "leave" }); }} disabled={!overview || !online}>
-      <Icon name="plus" />طلب جديد
+      <Icon name="plus" />{tr("طلب جديد", "New request")}
     </Button>
   );
 
   return (
     <>
-    <AppBar title="الطلبات" sub="الإجازات والأذونات والموافقات" action={newButton} />
+    <AppBar title={tr("الطلبات", "Requests")} sub={tr("الإجازات والأذونات والموافقات", "Leave, permissions and approvals")} action={newButton} />
     <main className="container requests">
-      {!online && <Banner kind="warning">الطلبات تحتاج اتصالًا بالإنترنت.</Banner>}
+      {!online && <Banner kind="warning">{tr("الطلبات تحتاج اتصالًا بالإنترنت.", "Requests need an internet connection.")}</Banner>}
       {note && <Banner kind={note.kind} onClose={() => setNote(null)}>{note.text}</Banner>}
 
       {!overview ? (
@@ -99,23 +100,23 @@ export function Requests({ data, online, compose }: {
         ) : (
           <div className="card pad">
             <Icon name="alert" className="pad__icon" />
-            <p className="u-muted">{error?.code === "network" ? "تحقق من اتصالك بالإنترنت." : ERROR_TEXT[error?.code ?? "unknown"]}</p>
-            <Button variant="primary" onClick={reload}>إعادة المحاولة</Button>
+            <p className="u-muted">{error?.code === "network" ? tr("تحقق من اتصالك بالإنترنت.", "Check your internet connection.") : ERROR_TEXT[error?.code ?? "unknown"]}</p>
+            <Button variant="primary" onClick={reload}>{tr("إعادة المحاولة", "Try again")}</Button>
           </div>
         )
       ) : (
         <>
           {savedAt !== null && (
-            <p className="summary__stale">آخر تحديث {new Date(savedAt).toLocaleDateString("en-GB")} {new Date(savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} — {online ? "تعذّر التحديث الآن." : "لا يوجد اتصال."}</p>
+            <p className="summary__stale">{tr("آخر تحديث ", "Last updated ")}{new Date(savedAt).toLocaleDateString("en-GB")} {new Date(savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} — {online ? tr("تعذّر التحديث الآن.", "Could not update now.") : tr("لا يوجد اتصال.", "No connection.")}</p>
           )}
           {hasTeam && (
-            <div className="seg seg--2" role="tablist" aria-label="عرض الطلبات">
+            <div className="seg seg--2" role="tablist" aria-label={tr("عرض الطلبات", "Show requests")}>
               <button type="button" role="tab" aria-selected={shown === "mine"} className={`seg__btn${shown === "mine" ? " is-active" : ""}`} onClick={() => setView("mine")}>
-                طلباتي
+                {tr("طلباتي", "My requests")}
               </button>
               <button type="button" role="tab" aria-selected={shown === "team"} className={`seg__btn${shown === "team" ? " is-active" : ""}`} onClick={() => setView("team")}>
-                اعتمادات الفريق
-                {inbox.length > 0 && <span className="count" aria-label={`${inbox.length} بانتظار موافقتك`}>{inbox.length}</span>}
+                {tr("اعتمادات الفريق", "Team approvals")}
+                {inbox.length > 0 && <span className="count" aria-label={tr(`${inbox.length} بانتظار موافقتك`, `${inbox.length} waiting for your approval`)}>{inbox.length}</span>}
               </button>
             </div>
           )}
@@ -126,7 +127,7 @@ export function Requests({ data, online, compose }: {
               {overtime && <MyOvertime data={overtime} online={online} onDone={done} />}
               <PermissionUsage overview={overview} />
               {overview.requests.length > 0 && (
-                <div className="filters" role="tablist" aria-label="تصفية الطلبات">
+                <div className="filters" role="tablist" aria-label={tr("تصفية الطلبات", "Filter requests")}>
                   {FILTERS.map((f) => (
                     <button key={f.key} type="button" role="tab" aria-selected={filter === f.key}
                       className={`filter${filter === f.key ? " is-active" : ""}`} onClick={() => setFilter(f.key)}>
@@ -148,7 +149,7 @@ export function Requests({ data, online, compose }: {
               {inbox.length > 0 ? (
                 <Inbox items={inbox} timeZone={overview.timezone} online={online} onDone={(text, kind) => { setNote({ kind, text }); reload(); }} />
               ) : (
-                <EmptyState icon="inbox">لا توجد طلبات بانتظار موافقتك حاليًا.</EmptyState>
+                <EmptyState icon="inbox">{tr("لا توجد طلبات بانتظار موافقتك حاليًا.", "No requests are waiting for your approval.")}</EmptyState>
               )}
               {overtime && <TeamOvertime data={overtime} online={online} onDone={done} onAssign={() => { setNote(null); setAssigning(true); }} />}
             </>
@@ -163,5 +164,5 @@ export function Requests({ data, online, compose }: {
 function sentText(r: RequestItem): string {
   const at = visibleSteps(r.steps).find((s) => s.status === "pending");
   const who = at ? (at.kind === "hr" ? KIND_LABEL.hr : at.approver_name ?? KIND_LABEL[at.kind]) : null;
-  return who ? `أُرسل الطلب، وهو الآن بانتظار: ${who}.` : "أُرسل الطلب.";
+  return who ? tr(`أُرسل الطلب، وهو الآن بانتظار: ${who}.`, `Request sent; it now waits for: ${who}.`) : tr("أُرسل الطلب.", "Request sent.");
 }

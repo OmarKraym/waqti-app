@@ -11,6 +11,7 @@ import type { AttendanceState } from "../lib/types";
 import { Main } from "./Main";
 import { PermissionsSetup } from "./PermissionsSetup";
 import { Icon, Button } from "../components";
+import { tr } from "../lib/i18n";
 
 type Step =
   | { kind: "loading" } | { kind: "error" } | { kind: "ready" } | { kind: "setup"; state: AttendanceState }
@@ -64,9 +65,9 @@ export function GateAfterPassword({ user }: { user: SessionUser }) {
       <main className="center-screen">
         <div className="card pad">
           <Icon name="phone" className="pad__icon" />
-          <h2 className="pad__title">لا يمكنك الدخول من هاتف آخر.</h2>
-          <p className="u-muted">إذا غيّرت هاتفك، اطلب من الإدارة فك ربط الهاتف القديم، ثم سجّل الدخول من جديد.</p>
-          <Button variant="ghost" block onClick={() => api.signOut()}>تسجيل الخروج</Button>
+          <h2 className="pad__title">{tr("لا يمكنك الدخول من هاتف آخر.", "You cannot sign in from another phone.")}</h2>
+          <p className="u-muted">{tr("إذا غيّرت هاتفك، اطلب من الإدارة فك ربط الهاتف القديم، ثم سجّل الدخول من جديد.", "If you changed phones, ask the administration to unlink the old one, then sign in again.")}</p>
+          <Button variant="ghost" block onClick={() => api.signOut()}>{tr("تسجيل الخروج", "Sign out")}</Button>
         </div>
       </main>
     );
@@ -76,11 +77,11 @@ export function GateAfterPassword({ user }: { user: SessionUser }) {
       <main className="center-screen">
         <div className="card pad">
           <Icon name="phone" className="pad__icon" />
-          <h2 className="pad__title">ثبّت التطبيق أولًا</h2>
+          <h2 className="pad__title">{tr("ثبّت التطبيق أولًا", "Install the app first")}</h2>
           <p className="u-muted">
-            في الآيفون يعمل وقتي من أيقونته فقط: {IOS_INSTALL_TEXT}
+            {tr("في الآيفون يعمل وقتي من أيقونته فقط: ", "On iPhone, Waqti works from its icon only: ")}{IOS_INSTALL_TEXT}
           </p>
-          <Button variant="ghost" block onClick={() => api.signOut()}>تسجيل الخروج</Button>
+          <Button variant="ghost" block onClick={() => api.signOut()}>{tr("تسجيل الخروج", "Sign out")}</Button>
         </div>
       </main>
     );
@@ -90,11 +91,11 @@ export function GateAfterPassword({ user }: { user: SessionUser }) {
       <main className="center-screen">
         <div className="card pad">
           <Icon name="alert" className="pad__icon" />
-          <h2 className="pad__title">تعذّر التحقق من إعدادات حسابك</h2>
-          <p className="u-muted">تحقق من اتصالك بالإنترنت ثم أعد المحاولة.</p>
+          <h2 className="pad__title">{tr("تعذّر التحقق من إعدادات حسابك", "Could not check your account settings")}</h2>
+          <p className="u-muted">{tr("تحقق من اتصالك بالإنترنت ثم أعد المحاولة.", "Check your internet connection and try again.")}</p>
           <div className="row">
-            <Button variant="primary" onClick={start}>إعادة المحاولة</Button>
-            <Button variant="ghost" onClick={() => api.signOut()}>تسجيل الخروج</Button>
+            <Button variant="primary" onClick={start}>{tr("إعادة المحاولة", "Try again")}</Button>
+            <Button variant="ghost" onClick={() => api.signOut()}>{tr("تسجيل الخروج", "Sign out")}</Button>
           </div>
         </div>
       </main>

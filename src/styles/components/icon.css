@@ -1,5 +1,7 @@
 /* components/icon: Material Symbols Outlined shapes (Icon.tsx), filled with the text colour */
 @layer components {
   .icon { width: 20px; height: 20px; flex: none; fill: currentColor; }
+  /* back / chevron are drawn for Arabic; English (left to right) mirrors them */
+  [dir="ltr"] .icon.icon--dir { transform: scaleX(-1); }
   .icon--inline { width: 18px; height: 18px; vertical-align: -4px; margin-inline-end: var(--space-1-5); }
 }

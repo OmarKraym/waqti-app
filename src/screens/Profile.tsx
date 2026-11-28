@@ -9,6 +9,7 @@ import { jobLine, loadSummary, saveSummary, summaryGroups } from "../lib/profile
 import { loadCalendar, offLabel } from "../lib/calendar";
 import type { AttendanceState, ProfileSummary } from "../lib/types";
 import { AppBar, Banner, Icon, Modal, Switch, Button } from "../components";
+import { LANG, setLang, tr, type Lang } from "../lib/i18n";
 
 /** What the profile shows; it comes from the today screen's data (nothing extra is fetched). */
 export type ProfileInfo = Pick<AttendanceState, "employee" | "company" | "biometric">;
@@ -20,21 +21,47 @@ export function ConfirmSignOut({ user, onCancel }: { user: SessionUser; onCancel
     return storage ? pendingOf(loadQueue(storage, user.id)).length : 0;
   }, [user.id]);
   return (
-    <Modal title="تسجيل الخروج" onClose={onCancel}>
+    <Modal title={tr("تسجيل الخروج", "Sign out")} onClose={onCancel}>
       <p className="modal__text">
         {waiting > 0
-          ? `لديك ${waiting} تسجيل لم يُرسل بعد. سيبقى محفوظًا على هذا الجهاز ويُرسل عند دخولك مرة أخرى. هل تريد الخروج من حسابك؟`
-          : "هل تريد الخروج من حسابك؟"}
+          ? tr(`لديك ${waiting} تسجيل لم يُرسل بعد. سيبقى محفوظًا على هذا الجهاز ويُرسل عند دخولك مرة أخرى. هل تريد الخروج من حسابك؟`, `You have ${waiting} punches not sent yet. They stay on this phone and are sent when you sign in again. Sign out?`)
+          : tr("هل تريد الخروج من حسابك؟", "Sign out of your account?")}
       </p>
       <div className="modal__actions">
-        <Button variant="ghost" onClick={onCancel}>البقاء في التطبيق</Button>
-        <Button variant="danger" onClick={() => void api.signOut()}><Icon name="signOut" />تأكيد الخروج</Button>
+        <Button variant="ghost" onClick={onCancel}>{tr("البقاء في التطبيق", "Stay")}</Button>
+        <Button variant="danger" onClick={() => void api.signOut()}><Icon name="signOut" />{tr("تأكيد الخروج", "Sign out")}</Button>
       </div>
     </Modal>
   );
 }
 
 /** Light / dark / auto. Saved on this phone only. */
+/** Arabic / English: each name in its own language; picking one saves it and reopens the app in it. */
+function LanguageCard() {
+  const langs: { id: Lang; label: string }[] = [{ id: "ar", label: "العربية" }, { id: "en", label: "English" }];
+  return (
+    <div className="list-row list-row--stack">
+      <div className="list-row__main">
+        <span className="list-row__icon" aria-hidden="true"><Icon name="language" /></span>
+        <div className="list-row__text">
+          <span className="list-row__title" id="lang-title">{tr("اللغة", "Language")}</span>
+          <span className="list-row__sub">{tr("يُعاد فتح التطبيق باللغة التي تختارها.", "The app reopens in the language you pick.")}</span>
+        </div>
+      </div>
+      <div className="seg seg--2" role="radiogroup" aria-labelledby="lang-title">
+        {langs.map((l) => (
+          <button
+            key={l.id} type="button" role="radio" lang={l.id} aria-checked={LANG === l.id}
+            className={`seg__btn${LANG === l.id ? " is-active" : ""}`} onClick={() => { if (l.id !== LANG) setLang(l.id); }}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ThemeCard() {
   const [choice, setChoice] = useState<ThemeChoice>(currentChoice);
   const pick = (next: ThemeChoice) => {
@@ -46,7 +73,7 @@ function ThemeCard() {
       <div className="list-row__main">
         <span className="list-row__icon" aria-hidden="true"><Icon name="contrast" /></span>
         <div className="list-row__text">
-          <span className="list-row__title" id="theme-title">المظهر</span>
+          <span className="list-row__title" id="theme-title">{tr("المظهر", "Appearance")}</span>
           <span className="list-row__sub">{THEME_HINT[choice]}</span>
         </div>
       </div>
@@ -90,16 +117,16 @@ function MySummary({ userId, online }: { userId: string; online: boolean }) {
   if (data && groups.length === 0 && state !== "error") return null; // nothing allowed: no section at all
   return (
     <section className="summary" aria-labelledby="summary-title" aria-busy={state === "loading"}>
-      <h3 id="summary-title" className="summary__title">ملخص بياناتي</h3>
+      <h3 id="summary-title" className="summary__title">{tr("ملخص بياناتي", "My details")}</h3>
       {!data && state === "loading" && <div className="group summary__skeleton" aria-hidden="true"><div /><div /><div /></div>}
       {!data && state === "error" && (
         <div className="group summary__empty">
-          <p className="u-muted">{online ? "تعذّر عرض ملخص بياناتك الآن." : "يلزم اتصال بالإنترنت لعرض ملخص بياناتك."}</p>
-          {online && <Button variant="ghost" onClick={() => void load()}>إعادة المحاولة</Button>}
+          <p className="u-muted">{online ? tr("تعذّر عرض ملخص بياناتك الآن.", "Could not show your details now.") : tr("يلزم اتصال بالإنترنت لعرض ملخص بياناتك.", "Your details need an internet connection.")}</p>
+          {online && <Button variant="ghost" onClick={() => void load()}>{tr("إعادة المحاولة", "Try again")}</Button>}
         </div>
       )}
       {data && state === "error" && savedAt !== null && (
-        <p className="summary__stale">آخر تحديث {new Date(savedAt).toLocaleDateString("en-GB")} — {online ? "تعذّر التحديث الآن." : "لا يوجد اتصال."}</p>
+        <p className="summary__stale">{tr("آخر تحديث ", "Last updated ")}{new Date(savedAt).toLocaleDateString("en-GB")} — {online ? tr("تعذّر التحديث الآن.", "Could not update now.") : tr("لا يوجد اتصال.", "No connection.")}</p>
       )}
       {groups.map((g) => (
         <section key={g.title} className="group" aria-label={g.title}>
@@ -138,27 +165,27 @@ function BiometricLogin({ biometric, online, onChanged }: {
     try {
       const now = await setLoginEnabled(api, next);
       onChanged(now);
-      setMessage({ kind: "success", text: now ? "تم تشغيل الدخول بالبصمة." : "تم إيقاف الدخول بالبصمة. ستدخل بكلمة المرور." });
+      setMessage({ kind: "success", text: now ? tr("تم تشغيل الدخول بالبصمة.", "Fingerprint sign-in is on.") : tr("تم إيقاف الدخول بالبصمة. ستدخل بكلمة المرور.", "Fingerprint sign-in is off. You will sign in with your password.") });
     } catch (e) {
       const err = e instanceof AppError ? e : new AppError("unknown", String(e));
       if (err.code === "not_authenticated") void api.signOut();
-      setMessage({ kind: "error", text: err.code === "network" ? "تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : ERROR_TEXT[err.code] });
+      setMessage({ kind: "error", text: err.code === "network" ? tr("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.", "Could not reach the server. Check your internet and try again.") : ERROR_TEXT[err.code] });
     } finally {
       setBusy(false);
     }
   }
 
   const detail =
-    toggle.kind === "off_by_company" ? "غير مطلوبة في شركتك."
-    : toggle.kind === "needs_device" ? "سجّل بصمتك أولًا عند أول تسجيل حضور."
-    : toggle.on ? "تدخل بالبصمة بدل كلمة المرور بعد تسجيل الخروج."
-    : "الدخول بكلمة المرور فقط.";
+    toggle.kind === "off_by_company" ? tr("غير مطلوبة في شركتك.", "Not used in your company.")
+    : toggle.kind === "needs_device" ? tr("سجّل بصمتك أولًا عند أول تسجيل حضور.", "Register your fingerprint first, at your first check-in.")
+    : toggle.on ? tr("تدخل بالبصمة بدل كلمة المرور بعد تسجيل الخروج.", "You sign in with your fingerprint instead of your password after signing out.")
+    : tr("الدخول بكلمة المرور فقط.", "Password sign-in only.");
   return (
     <div className="list-row list-row--stack bio-card">
       <div className="list-row__main">
         <span className="list-row__icon" aria-hidden="true"><Icon name="fingerprint" /></span>
         <div className="list-row__text">
-          <span className="list-row__title" id="bio-title">الدخول بالبصمة</span>
+          <span className="list-row__title" id="bio-title">{tr("الدخول بالبصمة", "Fingerprint sign-in")}</span>
           <span className="list-row__sub">{detail}</span>
         </div>
         {toggle.kind === "switch" && (
@@ -169,10 +196,10 @@ function BiometricLogin({ biometric, online, onChanged }: {
         )}
       </div>
       {toggle.kind === "switch" && !toggle.on && !toggle.canTurnOn && (
-        <p className="bio-card__note">هذا الهاتف لا يدعم البصمة، فلا يمكن تشغيلها منه.</p>
+        <p className="bio-card__note">{tr("هذا الهاتف لا يدعم البصمة، فلا يمكن تشغيلها منه.", "This phone does not support fingerprints, so it cannot be turned on here.")}</p>
       )}
-      {toggle.kind === "switch" && !online && <p className="bio-card__note">يلزم اتصال بالإنترنت لتغيير هذا الإعداد.</p>}
-      {busy && toggle.kind === "switch" && !toggle.on && <p className="bio-card__note" role="status">أكّد بصمتك على هذا الهاتف…</p>}
+      {toggle.kind === "switch" && !online && <p className="bio-card__note">{tr("يلزم اتصال بالإنترنت لتغيير هذا الإعداد.", "Changing this setting needs an internet connection.")}</p>}
+      {busy && toggle.kind === "switch" && !toggle.on && <p className="bio-card__note" role="status">{tr("أكّد بصمتك على هذا الهاتف…", "Confirm your fingerprint on this phone…")}</p>}
       {message && <p className={`bio-card__note bio-card__note--${message.kind}`} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>}
     </div>
   );
@@ -191,9 +218,9 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
   const job = jobLine(loadSummary(user.id)?.data);
   return (
     <div className="app">
-      <AppBar title="الملف الشخصي" onBack={onBack} />
+      <AppBar title={tr("الملف الشخصي", "Profile")} onBack={onBack} />
       <main className="container profile">
-        <section className="card card--blue profile-head" aria-label="بيانات الموظف">
+        <section className="card profile-head" aria-label={tr("بيانات الموظف", "Employee details")}>
           <span className="avatar avatar--lg" aria-hidden="true">{name.trim().charAt(0) || <Icon name="user" />}</span>
           <div className="profile-head__text">
             <h2 className="profile-head__name">{name}</h2>
@@ -203,13 +230,13 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
         </section>
 
         <section className="settings" aria-labelledby="account-title">
-          <h3 id="account-title" className="settings__title">الحساب</h3>
+          <h3 id="account-title" className="settings__title">{tr("الحساب", "Account")}</h3>
           <div className="group">
             {info && (
               <div className="list-row">
                 <div className="list-row__main">
                   <span className="list-row__icon" aria-hidden="true"><Icon name="work" /></span>
-                  <div className="list-row__text"><span className="list-row__title">الشركة</span><span className="list-row__sub">{info.company.name}</span></div>
+                  <div className="list-row__text"><span className="list-row__title">{tr("الشركة", "Company")}</span><span className="list-row__sub">{info.company.name}</span></div>
                 </div>
               </div>
             )}
@@ -217,7 +244,7 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
               <div className="list-row">
                 <div className="list-row__main">
                   <span className="list-row__icon" aria-hidden="true"><Icon name="mail" /></span>
-                  <div className="list-row__text"><span className="list-row__title">البريد</span><span className="list-row__sub" dir="ltr">{user.email}</span></div>
+                  <div className="list-row__text"><span className="list-row__title">{tr("البريد", "Email")}</span><span className="list-row__sub" dir="ltr">{user.email}</span></div>
                 </div>
               </div>
             )}
@@ -227,22 +254,16 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
         <MySummary userId={user.id} online={online} />
 
         <section className="settings" aria-labelledby="prefs-title">
-          <h3 id="prefs-title" className="settings__title">تفضيلات التطبيق</h3>
+          <h3 id="prefs-title" className="settings__title">{tr("تفضيلات التطبيق", "App preferences")}</h3>
           <div className="group">
-            <div className="list-row">
-              <div className="list-row__main">
-                <span className="list-row__icon" aria-hidden="true"><Icon name="language" /></span>
-                <div className="list-row__text"><span className="list-row__title">اللغة</span></div>
-              </div>
-              <span className="list-row__value">العربية</span>
-            </div>
+            <LanguageCard />
             {onOpenNotifications && (
               <button type="button" className="list-row list-row--link" onClick={onOpenNotifications}>
                 <span className="list-row__main">
                   <span className="list-row__icon" aria-hidden="true"><Icon name="bellActive" /></span>
                   <span className="list-row__text">
-                    <span className="list-row__title">التنبيهات</span>
-                    <span className="list-row__sub">تذكير الحضور والانصراف والعطل الرسمية</span>
+                    <span className="list-row__title">{tr("التنبيهات", "Reminders")}</span>
+                    <span className="list-row__sub">{tr("تذكير الحضور والانصراف والعطل الرسمية", "Check-in and check-out reminders, and official holidays")}</span>
                   </span>
                 </span>
                 <Icon name="chevron" className="list-row__chevron" />
@@ -255,12 +276,12 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
 
         {setupMissing && onOpenSetup && (
           <Banner kind="warning">
-            هاتفك لم يُجهَّز بالكامل (الموقع أو الإشعارات). قد لا يصلك تذكير البصمة.{" "}
-            <button className="link-btn" onClick={onOpenSetup}>إكمال الإعداد</button>
+            {tr("هاتفك لم يُجهَّز بالكامل (الموقع أو الإشعارات). قد لا يصلك تذكير البصمة.", "Your phone is not fully set up (location or notifications). You may miss punch reminders.")}{" "}
+            <button className="link-btn" onClick={onOpenSetup}>{tr("إكمال الإعداد", "Finish setup")}</button>
           </Banner>
         )}
 
-        <Button variant="danger-soft" block className="signout" onClick={onSignOut}><Icon name="signOut" />تسجيل الخروج</Button>
+        <Button variant="danger-soft" block className="signout" onClick={onSignOut}><Icon name="signOut" />{tr("تسجيل الخروج", "Sign out")}</Button>
       </main>
     </div>
   );

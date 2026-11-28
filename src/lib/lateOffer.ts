@@ -3,6 +3,7 @@
 // period, the company's counting rule or the monthly allowance: all of that is the server's call, in one place.
 import { emptyDraft, formatMinutes, localDate, localHM, type Draft } from "./requests";
 import type { LateStatus, PunchResult } from "./types";
+import { tr } from "./i18n";
 
 export interface LateOffer {
   /** The request form, filled in: type "late arrival", today, arrival time = the time of the punch. */
@@ -35,17 +36,17 @@ export function lateOfferFrom(status: LateStatus, punchIso: string, timeZone: st
 export function lateNote(status: LateStatus): string | null {
   if (status.chargeable_min <= 0) return null;
   const late = formatMinutes(status.late_min);
-  const deduction = status.deduction_min && status.deduction_min > 0 ? ` الخصم المتوقع: ${formatMinutes(status.deduction_min)}.` : "";
+  const deduction = status.deduction_min && status.deduction_min > 0 ? tr(` الخصم المتوقع: ${formatMinutes(status.deduction_min)}.`, ` Expected deduction: ${formatMinutes(status.deduction_min)}.`) : "";
   switch (status.reason) {
     case "no_balance":
-      return `وصلت متأخرًا ${late}. استنفدت تبريرات التأخير لهذا الشهر.${deduction}`;
+      return tr(`وصلت متأخرًا ${late}. استنفدت تبريرات التأخير لهذا الشهر.${deduction}`, `You arrived ${late} late. You have used all late justifications this month.${deduction}`);
     case "too_long": {
       const max = status.permission?.max_minutes;
       const limit = max != null ? ` (${formatMinutes(max)})` : "";
-      return `وصلت متأخرًا ${late}، وهذا أكثر من الحد المسموح لتبرير التأخير${limit}.${deduction}`;
+      return tr(`وصلت متأخرًا ${late}، وهذا أكثر من الحد المسموح لتبرير التأخير${limit}.${deduction}`, `You arrived ${late} late, more than a late justification allows${limit}.${deduction}`);
     }
     case "already":
-      return "وصلت متأخرًا، ولديك تبرير تأخير لهذا اليوم بالفعل.";
+      return tr("وصلت متأخرًا، ولديك تبرير تأخير لهذا اليوم بالفعل.", "You arrived late, and you already have a late justification for today.");
     default:
       return null;
   }

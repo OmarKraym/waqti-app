@@ -1,10 +1,11 @@
 import { formatTime } from "../../lib/attendance";
 import { dayLabel, formatDuration, type DayRow } from "../../lib/timecard";
+import { tr } from "../../lib/i18n";
 
 /** The badge of a past day: what matters most first (review, then a missing check-out, then the time worked). */
 function badge(d: DayRow): { tone: "success" | "warning" | "neutral"; text: string } {
-  if (d.needsReview) return { tone: "warning", text: "للمراجعة" };
-  if (d.open) return { tone: "warning", text: "بدون انصراف" };
+  if (d.needsReview) return { tone: "warning", text: tr("للمراجعة", "To review") };
+  if (d.open) return { tone: "warning", text: tr("بدون انصراف", "No check-out") };
   if (d.minutes > 0) return { tone: "success", text: formatDuration(d.minutes) };
   return { tone: "neutral", text: "—" };
 }
@@ -21,7 +22,7 @@ export function LogList({ days, timeZone }: { days: DayRow[]; timeZone: string }
             <div className="log__day">
               <span className="log__weekday">{l.weekday}</span>
               <span className="log__date" dir="ltr">{l.date}</span>
-              {d.byAdmin && <span className="log__by-admin">أضافه المدير</span>}
+              {d.byAdmin && <span className="log__by-admin">{tr("أضافه المدير", "Added by manager")}</span>}
             </div>
             <div className="log__end">
               {/* Each time is isolated (it ends in ص / م); the range reads in Arabic order: check-in, then check-out. */}
