@@ -1,6 +1,23 @@
 # Changelog
 
-## Phase 29: forgotten check-in — a push to the employee, then the HR list (2026-12-02) — branch `feature/forgotten-checkin-alerts`; migrations 23 and 29 NOT applied yet; panel card waits for the 12.29 source; nothing deployed
+## 2026-12-02: production — phases 23, 29 and 25 applied; admin panel 12.30 (forgotten check-ins card, export period, Excel colours)
+
+Omar answered the list: 1 «نعم», 2 «نعم», 3 «تمت», 4 «طبقها» then «نعم», 5 and 6 installed, 7 and 9 «موافق نفذ», 8 and 10 «انسى».
+- **Production** (each checked after: every new or replaced function equals the tested local copy, md5 of its text):
+  phase 23 (11 functions incl. 29's), then phase 29, then phase 25 (8 functions; ships off: `auto_punch_mode` = false). Before 25: the
+  punch tests of phases 8a, 13, 14, 20, 20c, 22, 23, 25, 26, 27 and 29 in production order (25 last): all green. After 29 the HR list
+  shows 5 people (21 days in the last 7), not ~60; the minute tick kept succeeding.
+- **Phase 28 is still not applied** (Omar wrote «تمت» for it; the production migration list has no phase 28).
+- **Admin panel 12.30** (zip; Omar installs it): «الدوام والبصمة» has the card «البصمات المنسية» (two delays, owner only; checks 5..180 and
+  reminder ≤ review before sending); a review row says «ومرّت 30 دقيقة» (the delay the database gives) instead of the grace period;
+  the export dialog has its own «من / إلى» (starting from the dates typed in the filter, «بحث» no longer needed) and «كل الفترة» (the
+  first day with a movement — of the chosen employee or of anyone — until today); Excel colours: check-in green, check-out red
+  (employee rows, comprehensive and detailed reports, «دخول/خروج» of the movement list), headers light blue, day off / leave grey,
+  a missing punch yellow, totals tinted. The library is now xlsx-js-style 1.2.0 (SheetJS 0.18.5 that writes styles; `vendor/cpexcel.js`
+  is only needed by the Node tests). Checks: unit 201 / 201 (colour test red first; the rpc inventory test red first), behaviour
+  763 / 0 (18 new), layout 366 screens / 0 problems, unit tests again from inside the zip.
+
+## Phase 29: forgotten check-in — a push to the employee, then the HR list (2026-12-02) — branch `feature/forgotten-checkin-alerts`; migrations 23 and 29 APPLIED to production 2026-12-02 (after «نعم»); panel card in 12.30; app line not deployed
 
 Omar chose option B of the design (`docs/superpowers/specs/2026-12-02-forgotten-checkin-alerts-design.md`) and approved it («نعم»).
 - Push «لم تسجّل حضورك بعد» at shift start + `missing_remind_min` (default 20), same conditions as the morning reminder, once a day.
