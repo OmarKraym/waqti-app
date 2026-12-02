@@ -91,6 +91,9 @@ begin
   select id into b from public.employees e where e.is_active and e.id not in (v_admin, a) and e.company_id = v_comp order by employee_number limit 1;
   update public.employees set location_policy = 'none', late_grace_min = null, created_at = now() - interval '60 days', deleted_at = null, is_active = true where id in (a, b);
   update public.companies set punch_windows_enabled = false, late_grace_min = 0 where id = v_comp;
+  -- phase 29: the list waits missing_review_min (not the grace) and shows only people who use the app (here: a bound phone)
+  update public.companies set missing_remind_min = 5, missing_review_min = 5 where id = v_comp;
+  insert into public.employee_devices (employee_id, company_id, key_hash) values (a, v_comp, 'k-a'), (b, v_comp, 'k-b') on conflict do nothing;
   perform pg_temp.sched9(a, v_comp);
   perform pg_temp.sched9(b, v_comp);
   perform pg_temp.clean(a);
@@ -190,14 +193,15 @@ begin
   perform pg_temp.ok(pg_temp.md(a) = pg_temp.days(today, 6, 0) and pg_temp.md(b) = pg_temp.days(today, 6, 0),
                      'no movement at all: the last 7 working days (today included, not the 8th) are listed', pg_temp.md(a));
 
-  -- grace: the company value, and his own value wins
-  update public.companies set late_grace_min = 240 where id = v_comp;
-  perform pg_temp.ok(pg_temp.md(a) = pg_temp.days(today, 6, 1), 'company grace 240 minutes: today is not listed yet (shift 09:00), the other days are', pg_temp.md(a));
+  -- the delay (phase 29: companies.missing_review_min; the lateness grace no longer decides)
+  update public.companies set missing_remind_min = 180, missing_review_min = 180 where id = v_comp;
+  perform pg_temp.ok(pg_temp.md(a) = pg_temp.days(today, 6, 1), 'delay 180 minutes: today is not listed yet (shift 09:00), the other days are', pg_temp.md(a));
   update public.employees set late_grace_min = 0 where id = a;
-  perform pg_temp.ok(pg_temp.md(a) = pg_temp.days(today, 6, 0) and pg_temp.md(b) = pg_temp.days(today, 6, 1),
-                     'his own grace (0) wins over the company''s', pg_temp.md(a) || ' / ' || pg_temp.md(b));
-  update public.employees set late_grace_min = null where id = a;
   update public.companies set late_grace_min = 0 where id = v_comp;
+  perform pg_temp.ok(pg_temp.md(a) = pg_temp.days(today, 6, 1) and pg_temp.md(b) = pg_temp.days(today, 6, 1),
+                     'a grace of 0 (his own or the company''s) does not list today earlier', pg_temp.md(a) || ' / ' || pg_temp.md(b));
+  update public.employees set late_grace_min = null where id = a;
+  update public.companies set missing_remind_min = 5, missing_review_min = 5 where id = v_comp;
 
   -- a movement on a day takes that day out; the punch of today takes today out
   r := pg_temp.punch(a, v_tz, 'check_in', now());
@@ -234,9 +238,9 @@ begin
   -- ================================================================ 3. the admin's decision
   perform pg_temp.as_user(v_admin);
   set local role authenticated;
-  select count(*) into n from public.admin_list_missing_checkins() m where m.employee_id = a and m.day = today - 1 and m.grace_min = 0 and m.shift_start is not null;
+  select count(*) into n from public.admin_list_missing_checkins() m where m.employee_id = a and m.day = today - 1 and m.grace_min = 5 and m.shift_start is not null;
   reset role;
-  perform pg_temp.ok(n = 1, 'the list returns the row for the admin (day, shift start, grace)', n::text);
+  perform pg_temp.ok(n = 1, 'the list returns the row for the admin (day, shift start, delay)', n::text);
   perform pg_temp.as_user(v_admin);
   set local role authenticated;
   r := public.admin_dismiss_missing_checkin(a, today - 1, 'لم يأتِ');

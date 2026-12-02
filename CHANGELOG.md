@@ -1,5 +1,34 @@
 # Changelog
 
+## Phase 29: forgotten check-in — a push to the employee, then the HR list (2026-12-02) — branch `feature/forgotten-checkin-alerts`; migrations 23 and 29 NOT applied yet; panel card waits for the 12.29 source; nothing deployed
+
+Omar chose option B of the design (`docs/superpowers/specs/2026-12-02-forgotten-checkin-alerts-design.md`) and approved it («نعم»).
+- Push «لم تسجّل حضورك بعد» at shift start + `missing_remind_min` (default 20), same conditions as the morning reminder, once a day.
+- The phase 23 list «لم يسجّل حضوره» starts at shift start + `missing_review_min` (default 30, not the grace) and shows only employees who
+  use the app (a movement ever, a bound phone, a fingerprint or a push subscription).
+- The minute tick closes forgotten check-outs of every company every 10 minutes (each new step isolated: a failure never stops the old
+  reminders or the sending). Settings: `admin_get_missing_alerts` (every level), `admin_set_missing_alerts` (owner, audited).
+- App: one line under the check-in reminder (Arabic / English).
+- Sound: a custom notification sound (and a custom vibration on Android 8+) is not possible for a web app; only a native Android wrapper could.
+- Checks: database 2061 passed, 1 known (phase 15 clock); phase 29: 41 (red first, without the migration); phases 23 and 29 also in
+  production order (after 26 and 27, without 25 and 28): 44 and 41; rollback = the state before (the restored `push_tick` is byte-for-byte
+  production's). Tests of phases 23, 26 and 28 updated for the new behaviour (delay and app users; the new read function in the lists).
+  Production checked before writing: `admin_review_queue` equals the text phase 23 replaces; `close_missed_checkout` differs only by two
+  comment lines; `leave_day_on` only by CRLF. App 463 / 463, typecheck, stylelint, build.
+
+## Admin panel 12.29: sheet «حركات الموظفين» in the comprehensive report (2026-12-01) — panel only; zip delivered (not installed); no database change
+
+One row per employee: number, name, then per day حضور (first check-in) and انصراف (last check-out); a day without movements shows its
+holiday, leave or weekly day off; «—» = a missing punch or a working day with nothing recorded (not after today). Totals: زيادة، نقص،
+الصافي (my call for the cut column «وأخر»; «+0:48» / «-3:07» with U+200E). Same numbers as the report's columns. No cell colours (the bundled
+SheetJS community build cannot write them). Unit 200 / 200, behaviour 745 / 0. (Entry rewritten after a workspace loss.)
+
+## Admin panel 12.28: one «تصدير Excel» button (2026-11-30) — panel only; zip delivered (not installed); no database change
+
+«تقرير تفصيلي Excel» removed; «تصدير Excel» opens «تصدير إلى Excel» with five kinds: the plain movement list (columns to choose) and the
+four reports of the old second button. The dialog remembers the last kind. Unit 198 / 198, behaviour 745 / 0, layout 366 / 0.
+(Entry rewritten after a workspace loss.)
+
 ## Arabic / English switch, and calm professional colours (2026-11-28) — branch `feature/i18n-calm-colors`; not deployed
 
 Omar: turn on the language switch (Arabic and English) and make the colours consistent and professional ("calm" option).

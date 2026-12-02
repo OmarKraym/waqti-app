@@ -231,6 +231,9 @@ export function Notifications({ online, userId, onBack }: { online: boolean; use
               onToggle={(v) => save({ ...settings, remind_check_in: v })}
               onValue={(m) => save({ ...settings, check_in_before: m })}
             />
+            {settings.remind_check_in && (
+              <p className="hint">{tr("وإن لم تسجّل حضورك بعد بداية الدوام بقليل، يصلك تذكير ثانٍ.", "If you have not checked in a little after your shift starts, you get a second reminder.")}</p>
+            )}
             <ReminderRow
               kind="out" id="rem-out" title={tr("تذكير بتسجيل الانصراف", "Check-out reminder")} selectLabel={tr("وقت تذكير الانصراف", "Check-out reminder time")}
               on={settings.remind_check_out} value={settings.check_out_before} options={BEFORE_OUT} atLabel={tr("عند نهاية الدوام", "At shift end")} online={online}

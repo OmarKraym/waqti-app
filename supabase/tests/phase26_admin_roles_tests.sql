@@ -44,7 +44,9 @@ declare
   r jsonb; s text; rec record;
   k_pub text := 'pQECAyYgASFYIGZha2UtcHVibGljLWtleS14LWNvb3JkaW5hdGUtMzJiIlggZmFrZS1wdWJsaWMta2V5LXktY29vcmRpbmF0ZS0zMmI';
   v_viewer text[] := array['admin_get_approval_chains', 'admin_get_auto_punch_mode', 'admin_get_company_settings', 'admin_get_grace_settings',
-    'admin_get_holiday_settings', 'admin_get_leave_policy', 'admin_get_leave_window', 'admin_get_overtime_settings',
+    'admin_get_holiday_settings', 'admin_get_leave_policy', 'admin_get_leave_window',
+    'admin_get_missing_alerts', -- phase 29
+    'admin_get_overtime_settings',
     'admin_get_profile_visibility', 'admin_get_punch_settings', 'admin_list_attendance', 'admin_list_custom_kinds',
     'admin_list_employee_managers', 'admin_list_employees', 'admin_list_holidays', 'admin_list_leave_day_cancellations',
     'admin_list_leave_days', 'admin_list_missing_checkins', 'admin_list_overtime', 'admin_list_permission_types',
