@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02: production — phase 30, payroll_sync_pull v2 (for Zaameet payroll 2026.12.02-1)
+
+Omar: payroll computes lateness and overtime "Waqti's way" (approach A, «اعتمد أ - نعم»). The read-only payroll function now also
+returns `company_id`, each employee's `first_punch_at`, for every check-in `late_minutes` (punch_lateness) with `deduction_minutes` /
+`deduction_state` (punch_deduction: none | due | pending | excused), and `assignments` (active ones touching the window, with
+`overtime_actual`). Same signature and key check; keys only added, so the installed payroll keeps working. The function was not in this
+repo before (it came from the payroll app's setup SQL): phase 30 brings it in, creating the key table only if missing.
+Checks: `tests/phase30_payroll_pull_v2_tests.sql` 19/19 (red first); full local suite 2080 passed, only the known phase 15 clock failure.
+Production: before = md5 b468db9c (= the ROLLBACK file, byte-identical); the 5 private functions it calls equal the local copies;
+after = 2a2fedfe (= the tested local body); grants unchanged (anon, authenticated); a wrong key is still refused.
+
 ## Admin panel 12.31: open it with a double click on Windows (2026-12-02) — panel only; zip; no database change
 
 Omar: open the panel locally by double-clicking a file, without cmd. New files in the panel folder: `waqti-admin-open.vbs` (no window:
