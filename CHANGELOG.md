@@ -1,5 +1,18 @@
 # Changelog
 
+## Admin panel 12.31: open it with a double click on Windows (2026-12-02) — panel only; zip; no database change
+
+Omar: open the panel locally by double-clicking a file, without cmd. New files in the panel folder: `waqti-admin-open.vbs` (no window:
+starts `waqti-server.ps1` hidden if it is not running, waits until it answers with `X-Waqti-Admin: 1`, opens http://localhost:8080/;
+another program on 8080 or a server that does not start gives an Arabic message), `waqti-server.ps1` (Windows PowerShell 5.1 / 7,
+System.Net.HttpListener on localhost:8080; this computer only (IsLocal), GET/HEAD only, files of the folder only, JavaScript MIME for
+modules, no-cache; ASCII), `waqti-admin-stop.vbs` (ends that PowerShell process through WMI), and `waqti-admin-open.cmd` (fallback for a
+Windows without VBScript, which Microsoft plans to turn off by default around 2027; a console flashes). README «التشغيل» explains
+unblocking the zip once and a desktop shortcut. Checks: `tests/local-server.test.mjs` (red first) runs the real script under
+PowerShell 7.4.6 here: types, exact bytes, a 425 KB file whole, no folder listing, encoded `..\` cannot leave the folder (a mutation
+without the check fails the test), POST refused; the extracted zip loaded in Chromium through that server (80 requests, no errors of the
+panel). Not tested on Windows itself (Windows PowerShell 5.1, http.sys, the .vbs launcher): Omar tries it. Unit 203 / 203.
+
 ## 2026-12-02: production — phases 23, 29 and 25 applied; admin panel 12.30 (forgotten check-ins card, export period, Excel colours)
 
 Omar answered the list: 1 «نعم», 2 «نعم», 3 «تمت», 4 «طبقها» then «نعم», 5 and 6 installed, 7 and 9 «موافق نفذ», 8 and 10 «انسى».
