@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04: local only — phases 31 and 32 (payroll on Supabase, plan A; not applied to production yet)
+
+Omar: «نظام وقتي للمرتبات» moves its money data to Supabase in phases (design approved «موافق», 2026-12-04).
+- Phase 31 `payroll_roles`: `private.payroll_members`, `payroll_context()`, `require_payroll_role(text)`, `admin_list_payroll_members()`,
+  `admin_set_payroll_roles(uuid, text[])`. The owner holds both roles; an admin level gives none. 32/32 (red first).
+- Phase 32 `payroll_schema`: schema `payroll` closed to clients (no usage, RLS on, no policy), tenant-consistent composite FKs,
+  legal entities and branches inside the tenant, `employee_pay` tied to the employee's own company, append-only `audit_log`. 47/47 (red first).
+- Both pass with phase 28 removed (as in production). Full local suite 2159 passed, only the known phase 15 clock failure.
+
 ## 2026-12-02: production — phase 30, payroll_sync_pull v2 (for Zaameet payroll 2026.12.02-1)
 
 Omar: payroll computes lateness and overtime "Waqti's way" (approach A, «اعتمد أ - نعم»). The read-only payroll function now also
