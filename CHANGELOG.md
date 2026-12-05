@@ -1,6 +1,15 @@
 # Changelog
 
-## 2026-12-04: local only — phases 31 and 32 (payroll on Supabase, plan A; not applied to production yet)
+## 2026-12-05: production — phases 31 and 32 applied (Omar «نعم»)
+
+Applied with the committed files (md5 b4ebb678 / 6733b561); versions 20261205132544 and 20261205132634.
+Checks after phase 31: as the owner of «شركة زعميط القابضة» `payroll_context()` returns both roles; anon cannot run it;
+`require_payroll_role` and `private.payroll_members` are closed to clients; no member granted yet.
+Checks after phase 32: 12 tables, RLS on all 12, 0 policies (deny all, on purpose), 0 client grants, no schema usage for
+anon/authenticated, 0 client-executable payroll functions, 14 triggers. Security advisor: only the expected notices
+(RLS without policy on the closed tables; signed-in callers may run the gated SECURITY DEFINER functions, as for every admin_* function).
+
+## 2026-12-04: local — phases 31 and 32 (payroll on Supabase, plan A)
 
 Omar: «نظام وقتي للمرتبات» moves its money data to Supabase in phases (design approved «موافق», 2026-12-04).
 - Phase 31 `payroll_roles`: `private.payroll_members`, `payroll_context()`, `require_payroll_role(text)`, `admin_list_payroll_members()`,
