@@ -8,7 +8,8 @@ import { THEME_CHOICES, THEME_HINT, THEME_LABEL, chooseTheme, currentChoice, typ
 import { jobLine, loadSummary, saveSummary, summaryGroups } from "../lib/profileSummary";
 import { loadCalendar, offLabel } from "../lib/calendar";
 import type { AttendanceState, ProfileSummary } from "../lib/types";
-import { AppBar, Banner, Icon, Modal, Switch, Button } from "../components";
+import { AppBar, Banner, Icon, InstallCard, Modal, Switch, Button } from "../components";
+import { useProfileInstall } from "../hooks";
 import { LANG, setLang, tr, type Lang } from "../lib/i18n";
 
 /** What the profile shows; it comes from the today screen's data (nothing extra is fetched). */
@@ -216,6 +217,7 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
 }) {
   const name = info?.employee.full_name ?? user.email ?? "";
   const job = jobLine(loadSummary(user.id)?.data);
+  const install = useProfileInstall();
   return (
     <div className="app">
       <AppBar title={tr("الملف الشخصي", "Profile")} onBack={onBack} />
@@ -228,6 +230,8 @@ export function Profile({ user, info, online, onBack, onSignOut, onLoginChanged,
             {info?.employee.employee_number && <span className="code" dir="ltr">{info.employee.employee_number}</span>}
           </div>
         </section>
+
+        {install.view !== "hidden" && <InstallCard view={install.view} onInstall={install.install} />}
 
         <section className="settings" aria-labelledby="account-title">
           <h3 id="account-title" className="settings__title">{tr("الحساب", "Account")}</h3>

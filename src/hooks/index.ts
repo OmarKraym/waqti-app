@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { installStore, installView, readInstallEnv, type InstallState } from "../lib/install";
+import { installStore, installView, profileInstallView, readInstallEnv, type InstallState, type ProfileInstallState } from "../lib/install";
 
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -23,5 +23,14 @@ export function useInstall(): { view: InstallState; install: () => void; close: 
     view: installView(snap, readInstallEnv()),
     install: () => { void installStore.prompt(); },
     close: () => installStore.dismiss(),
+  };
+}
+
+/** The install card of the profile page: it stays until the app is installed (no close). */
+export function useProfileInstall(): { view: ProfileInstallState; install: () => void } {
+  const snap = useSyncExternalStore(installStore.subscribe, installStore.snapshot);
+  return {
+    view: profileInstallView(snap, readInstallEnv()),
+    install: () => { void installStore.prompt(); },
   };
 }

@@ -1,4 +1,5 @@
-// The "install the app" line on the login screen (the only place that offers it; it is not inside the app).
+// Installing the app is offered in two places: a line on the login screen (closable), and a card on the profile page that
+// stays until the app is really installed (Omar, 2026-12-05).
 // Android / desktop Chrome: the browser offers installing with a `beforeinstallprompt` event; it comes once, early (often before
 // the login screen is on the screen), so it is captured here at start-up and kept until the employee taps the button.
 // iPhone / iPad: there is no such event, so the line only shows the instruction the app already uses elsewhere.
@@ -33,6 +34,18 @@ export interface InstallSnapshot {
   installed: boolean;
   /** The employee closed the line or declined the browser's dialog: it stays hidden for this session. */
   dismissed: boolean;
+}
+
+/** Android / desktop when the browser has no prompt to give (declined once, or not offered yet): its own menu still installs. */
+export const MANUAL_INSTALL_TEXT = tr("من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم افتح وقتي من الأيقونة.", "From the browser menu (⋮) choose “Install app” or “Add to Home screen”, then open Waqti from its icon.");
+
+export type ProfileInstallState = "hidden" | "prompt" | "ios" | "manual";
+
+/** The profile card: closing the login line does not hide it, and it is never a dead button (no prompt → the menu instruction). */
+export function profileInstallView(s: InstallSnapshot, env: { standalone: boolean; isIos: boolean }): ProfileInstallState {
+  if (env.standalone || s.installed) return "hidden";
+  if (env.isIos) return "ios";
+  return s.hasPrompt ? "prompt" : "manual";
 }
 
 /** What the screen shows for a store snapshot in this browser. */

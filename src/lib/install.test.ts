@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createInstallStore, installState, installView, IOS_INSTALL_TEXT } from "./install";
+import { MANUAL_INSTALL_TEXT, profileInstallView } from "./install";
 
 const env = { standalone: false, isIos: false, hasPrompt: false, installed: false };
 
@@ -194,5 +195,35 @@ describe("the install store", () => {
     expect(installView({ ...base, installed: true }, { standalone: false, isIos: false })).toBe("hidden");
     expect(installView(base, { standalone: true, isIos: false })).toBe("hidden");
     expect(installView({ ...base, hasPrompt: false }, { standalone: false, isIos: false })).toBe("hidden");
+  });
+});
+
+// Omar (2026-12-05): on the profile page the install offer stays until the app is really installed.
+describe("the install card on the profile page", () => {
+  const snap = (o: Partial<{ hasPrompt: boolean; installed: boolean; dismissed: boolean }> = {}) =>
+    ({ hasPrompt: false, installed: false, dismissed: false, ...o });
+  const browser = { standalone: false, isIos: false };
+  const iphone = { standalone: false, isIos: true };
+
+  it("the installed app (opened from its icon) never shows it", () => {
+    expect(profileInstallView(snap({ hasPrompt: true }), { standalone: true, isIos: false })).toBe("hidden");
+    expect(profileInstallView(snap(), { standalone: true, isIos: true })).toBe("hidden");
+  });
+  it("after appinstalled in this page: nothing", () => {
+    expect(profileInstallView(snap({ installed: true }), browser)).toBe("hidden");
+  });
+  it("closing the login line does not hide it here: it stays until installed", () => {
+    expect(profileInstallView(snap({ dismissed: true, hasPrompt: true }), browser)).toBe("prompt");
+    expect(profileInstallView(snap({ dismissed: true }), iphone)).toBe("ios");
+  });
+  it("iPhone: the Safari instruction", () => {
+    expect(profileInstallView(snap(), iphone)).toBe("ios");
+  });
+  it("Android with the browser's prompt: the install button", () => {
+    expect(profileInstallView(snap({ hasPrompt: true }), browser)).toBe("prompt");
+  });
+  it("Android without a prompt (declined once, or not offered yet): the browser-menu instruction, never a dead button", () => {
+    expect(profileInstallView(snap(), browser)).toBe("manual");
+    expect(MANUAL_INSTALL_TEXT).toMatch(/قائمة المتصفح|browser menu/);
   });
 });

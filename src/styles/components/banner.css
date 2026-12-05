@@ -48,6 +48,9 @@
     flex: 1 1 100%; margin: 0 0 var(--space-2); padding-inline-end: var(--space-3); color: var(--color-text-muted);
   }
   .install-line .btn { flex: none; }
+  /* the profile card: no close button, so the same space on both sides */
+  .install-line--card { padding-inline: var(--space-3); }
+  .install-line--card .install-line__help { padding-inline-end: 0; }
   .install-line__close {
     flex: none; display: grid; place-items: center;
     width: 32px; height: 32px;

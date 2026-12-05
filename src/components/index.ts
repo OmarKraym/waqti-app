@@ -10,6 +10,7 @@ export { Field } from "./Field";
 export { Icon, type IconName } from "./Icon";
 export { IconButton } from "./IconButton";
 export { InstallLine } from "./InstallLine";
+export { InstallCard } from "./InstallCard";
 export { Modal } from "./Modal";
 export { PasswordInput } from "./PasswordInput";
 export { Switch } from "./Switch";
