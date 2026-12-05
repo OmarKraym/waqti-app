@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05: deployed — install card on the profile page (Omar «انشر و ارفع»)
+
+The profile page shows «ثبّت وقتي على شاشتك الرئيسية» until the app is installed (no close button): the browser's install button
+on Android, the browser-menu steps when there is no prompt, the Safari steps on iPhone (in practice iPhone users reach the profile
+only from the installed app, because Safari stops at «ثبّت التطبيق أولًا»). Closing the login line does not hide it.
+This deploy also ships the phase 29 line under «تذكير الحضور» (second reminder), the only app change since the 2026-11-30 deploy.
+470 tests; gh-pages 69e7c17.
+
 ## 2026-12-05: production — phases 31 and 32 applied (Omar «نعم»)
 
 Applied with the committed files (md5 b4ebb678 / 6733b561); versions 20261205132544 and 20261205132634.
